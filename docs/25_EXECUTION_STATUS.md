@@ -1,5 +1,22 @@
 # Checkpoint de execução
 
+## Finalização do pedido no visual do cliente — 2026-11-24
+
+**Enviar pedido** usa o padrão visual do cardápio em entrega, pagamento,
+observação e ação principal. As opções de pagamento ficam visíveis, e o
+rodapé mostra o total com a taxa confirmada e orienta o próximo passo.
+[Diretrizes da interface](09_UI_GUIDELINES.md#carrinho-e-finalização).
+
+Tipos, formatação, lógica e build do frontend passaram. O Chromium conferiu
+quatro combinações de entrega ou retirada, tema claro ou escuro e larguras
+de 360, 768 e 1280 px no pacote publicado. Passaram a navegação por teclado,
+a confirmação do total, o envio simulado em ambas as formas de pagamento e
+a consulta de um envio incerto. O ensaio simulou a cotação, o envio e a
+recuperação. A matriz completa de homologação permanece pendente.
+
+A [demo do Mac](https://demo.localhost:8095/cardapio) confirmou o commit
+`24a105a` às 17h37, com PWA `f35f2ae56efd0d6e30e1`.
+
 ## Lista única no carrinho e cadastro de endereço em diálogo — 2026-11-24
 
 O carrinho do cliente concentra composição, subtotais e confirmação de
