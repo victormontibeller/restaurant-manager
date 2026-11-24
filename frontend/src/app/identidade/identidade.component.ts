@@ -57,9 +57,6 @@ type Formulario = 'login' | 'conta' | 'recuperacao' | 'cadastro' | 'convite' | '
               <a hlmBtn variant="outline" routerLink="/cardapio">Explorar cardápio</a>
               <button hlmBtn variant="secondary" type="button" (click)="sair()" [disabled]="ocupado()">Sair da conta</button>
             </div>
-            @if (pessoa.perfil === 'CLIENTE') {
-              <app-enderecos enderecos-conta [apresentacaoCliente]="apresentacaoCliente()" />
-            }
           </app-dados-conta>
         } @else {
         <div class="account-profile">

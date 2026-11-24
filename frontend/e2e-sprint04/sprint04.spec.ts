@@ -191,6 +191,8 @@ test('S04-UI01: cliente mantém endereço próprio com versão e remoção', asy
   const tokenCliente = await loginUi(page, fixture().contas.clienteA);
   const descricao = 'Casa Sprint 4 ' + randomUUID().slice(0, 8);
   await navegarUi(page, '/conta');
+  await page.getByRole('button', { name: 'Gerenciar endereços', exact: true }).click();
+  await expect(page.getByRole('region', { name: 'Endereços de entrega' })).toBeFocused();
   const painel = page.getByRole('region', { name: 'Meus endereços' });
   await endereco(page, descricao);
   await page.getByLabel('UF', { exact: true }).focus();

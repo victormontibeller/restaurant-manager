@@ -96,8 +96,8 @@
     @if (carrinho.contexto()?.canal === 'DELIVERY') {
       <app-enderecos
         [unidadeId]="carrinho.contexto()!.unidadeId"
-        [subtotal]="carrinho.resumo()?.subtotal ?? '0.00'"
-        [bloqueado]="envio.ocupado() || !!envio.pendente(tipoMesa())"
+        [subtotal]="carrinho.resumo()?.subtotal ?? null"
+        [bloqueado]="!carrinho.online() || envio.ocupado() || !!envio.pendente(tipoMesa())"
         [apresentacaoCliente]="apresentacaoCliente()"
         (entrega)="entrega.set($event)"
       />

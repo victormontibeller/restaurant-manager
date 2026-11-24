@@ -4,6 +4,7 @@ import {
   EventEmitter,
   Input,
   Injector,
+  OnInit,
   Output,
   ViewChild,
   afterNextRender,
@@ -13,6 +14,8 @@ import {
   signal,
   untracked,
 } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { HlmButton } from '../ui/button';
 import { CatalogoMidiaService } from '../catalogo/catalogo-midia.service';
 import { CANAIS, ProdutoPublico, moeda } from '../catalogo/modelos';
@@ -22,7 +25,7 @@ import { ItemCarrinho } from './modelos';
 
 @Component({
   selector: 'app-carrinho',
-  imports: [ConfirmarPedidoComponent, HlmButton],
+  imports: [ConfirmarPedidoComponent, HlmButton, NgTemplateOutlet, RouterLink],
   template: `
     <section
       class="comanda-bistro"
@@ -31,8 +34,12 @@ import { ItemCarrinho } from './modelos';
     >
       <header class="t-head comanda-cabecalho">
         <div>
-          <p class="kicker">Seu pedido</p>
-          <h2 id="carrinho-titulo">
+          @if (apresentacaoCliente()) {
+            <h1 class="carrinho-titulo-pagina">Meu carrinho</h1>
+          } @else {
+            <p class="kicker">Seu pedido</p>
+          }
+          <h2 id="carrinho-titulo" [class.sr-only]="apresentacaoCliente() && !carrinho.itens().length">
             {{
               carrinho.itens().length
                 ? quantidadeTotal() + (quantidadeTotal() === 1 ? ' item' : ' itens')
@@ -201,161 +208,180 @@ import { ItemCarrinho } from './modelos';
           <p class="fresh">Valores estimados até a revisão do pedido.</p>
         }
         <div class="acoes acoes-revisar">
-          <button
-            hlmBtn
-            class="cta btn-revisar-pedido"
-            type="button"
-            aria-label="Revisar meu pedido"
-            (click)="abrirRevisao($event.currentTarget)"
-            [disabled]="carrinho.ocupado() || !carrinho.online()"
-          >
-            <span>Revisar meu pedido</span>
-            <span class="amount" aria-hidden="true">{{ totalEstimado() }}</span>
-          </button>
+          @if (previaCliente()) {
+            <a hlmBtn routerLink="/carrinho" class="cta btn-revisar-pedido">
+              <span>Revisar meu pedido</span>
+              <span class="amount" aria-hidden="true">{{ totalEstimado() }}</span>
+            </a>
+          } @else {
+            <button
+              hlmBtn
+              class="cta btn-revisar-pedido"
+              type="button"
+              aria-label="Revisar meu pedido"
+              (click)="apresentacaoCliente() ? carrinho.calcular() : abrirRevisao($event.currentTarget)"
+              [disabled]="carrinho.ocupado() || !carrinho.online()"
+            >
+              <span>Revisar meu pedido</span>
+              <span class="amount" aria-hidden="true">{{ totalEstimado() }}</span>
+            </button>
+          }
         </div>
       }
 
-      <dialog
-        #modalRevisao
-        class="cfg-dlg revisao-dlg"
-        aria-labelledby="revisao-modal-titulo"
-        (cancel)="fecharRevisao()"
-        (click)="$event.target === modalRevisao && fecharRevisao()"
-      >
-        <section class="revisao-modal-card">
-          <header class="revisao-modal-topo">
-            <div>
-              <p class="kicker">Conferência &amp; Finalização</p>
-              <h2 id="revisao-modal-titulo">Revisar e enviar pedido</h2>
-            </div>
-            <button type="button" class="revisao-modal-fechar" (click)="fecharRevisao()" aria-label="Fechar revisão do pedido">
-              ✕
-            </button>
-          </header>
+      @if (apresentacaoCliente()) {
+        <ng-container [ngTemplateOutlet]="revisao" />
+      } @else if (!previaCliente()) {
+        <dialog
+          #modalRevisao
+          class="cfg-dlg revisao-dlg"
+          aria-labelledby="revisao-modal-titulo"
+          (cancel)="fecharRevisao()"
+          (click)="$event.target === modalRevisao && fecharRevisao()"
+        >
+          <section class="revisao-modal-card">
+            <header class="revisao-modal-topo">
+              <div>
+                <p class="kicker">Conferência &amp; Finalização</p>
+                <h2 id="revisao-modal-titulo">Revisar e enviar pedido</h2>
+              </div>
+              <button type="button" class="revisao-modal-fechar" (click)="fecharRevisao()" aria-label="Fechar revisão do pedido">
+                ✕
+              </button>
+            </header>
 
-          <div class="revisao-modal-corpo">
-            @if (modalRevisaoAberto() && !carrinho.online()) {
-              <p role="status" class="aviso-comanda">
-                Reconecte para conferir preços e disponibilidade.
-              </p>
-            }
-            @if (carrinho.erro()) {
-              <p role="alert" class="erro">{{ carrinho.erro() }}</p>
-            }
-            @if (carrinho.aviso() && avisoImportante()) {
-              <p role="status" class="aviso-comanda">{{ carrinho.aviso() }}</p>
-            }
-            @if (carrinho.resumo(); as resumo) {
-              <section class="resumo-comanda" aria-labelledby="resumo-titulo">
-                <h3 id="resumo-titulo">Resumo dos itens</h3>
-                @for (linha of resumo.linhas; track linha.id; let indice = $index) {
-                  <article class="item item-resumo">
-                    <div class="item-resumo-cabecalho">
-                      @if (midiaDaLinhaResumo(linha.id, linha.produtoId); as midia) {
-                        <div class="item-thumb item-thumb--resumo">
-                          <img
-                            class="item-thumb-img"
-                            [src]="'/api/v1/midias/' + midia"
-                            [alt]="linha.nome"
-                            width="48"
-                            height="48"
-                            loading="lazy"
-                            decoding="async"
-                            (error)="registrarErroMidia(midia)"
-                          />
-                        </div>
-                      } @else {
-                        <div
-                          class="item-thumb item-thumb--mono item-thumb--resumo"
-                          aria-hidden="true"
-                        >
-                          {{ inicialProduto(linha.nome) }}
-                        </div>
-                      }
-                      <div class="item-resumo-titulo">
-                        <h4>{{ indice + 1 }}. {{ linha.quantidade }} × {{ linha.nome }}</h4>
-                        <p>
-                          Preço base: {{ moeda(linha.precoBase) }} · Valor de cada configuração:
-                          {{ moeda(linha.precoUnitario) }}
-                        </p>
-                      </div>
-                    </div>
-                    @if (linha.adicionais.length) {
-                      <ul>
-                        @for (adicional of linha.adicionais; track adicional.adicionalId) {
-                          <li>
-                            {{ adicional.quantidade }} × {{ adicional.nome }}:
-                            {{ moeda(adicional.total) }}
-                          </li>
-                        }
-                      </ul>
-                    }
-                    @for (escolha of linha.escolhas; track $index) {
-                      <p>
-                        {{ escolha.grupo }}: {{ escolha.quantidade }} × {{ escolha.nome }} · Acréscimo por
-                        escolha: {{ moeda(escolha.acrescimo) }} · Total da escolha:
-                        {{ moeda(escolha.total) }}
-                      </p>
-                      @if (escolha.adicionais.length) {
-                        <ul>
-                          @for (adicional of escolha.adicionais; track adicional.adicionalId) {
-                            <li>
-                              {{ adicional.quantidade }} × {{ adicional.nome }} por escolha ·
-                              {{ moeda(adicional.precoUnitario) }} cada
-                            </li>
-                          }
-                        </ul>
-                      }
-                    }
-                    <p class="subtotal-linha">
-                      <strong>Subtotal do item: {{ moeda(linha.subtotal) }}</strong>
-                    </p>
-                  </article>
+            <div class="revisao-modal-corpo">
+              @if (modalRevisaoAberto() && !carrinho.online()) {
+                <p role="status" class="aviso-comanda">
+                  Reconecte para conferir preços e disponibilidade.
+                </p>
+              }
+              @if (carrinho.erro()) {
+                <p role="alert" class="erro">{{ carrinho.erro() }}</p>
+              }
+              @if (carrinho.aviso() && avisoImportante()) {
+                <p role="status" class="aviso-comanda">{{ carrinho.aviso() }}</p>
+              }
+              <ng-container [ngTemplateOutlet]="revisao" />
+              @if (!carrinho.resumo() && !carrinho.ocupado() && modalRevisaoAberto() && carrinho.online() && carrinho.itens().length) {
+                <button hlmBtn type="button" (click)="carrinho.calcular()">Revisar meu pedido</button>
+              }
+
+            </div>
+          </section>
+        </dialog>
+      }
+
+      @if (!previaCliente()) {
+        <div #finalizacao [class.confirmacao-oculta]="!exibirConfirmacao() || modalRevisaoAberto()">
+          @if (carrinho.confirmado()) {
+            <p role="status" class="resumo-confirmado">
+              Resumo confirmado. O envio do pedido exige confirmação separada.
+            </p>
+          }
+          <app-confirmar-pedido [apresentacaoCliente]="apresentacaoCliente()" />
+        </div>
+      }
+
+      <ng-template #revisao>
+      @if (carrinho.resumo(); as resumo) {
+        <section class="resumo-comanda" aria-labelledby="resumo-titulo">
+          <h3 id="resumo-titulo">Resumo dos itens</h3>
+          @for (linha of resumo.linhas; track linha.id; let indice = $index) {
+            <article class="item item-resumo">
+              <div class="item-resumo-cabecalho">
+                @if (midiaDaLinhaResumo(linha.id, linha.produtoId); as midia) {
+                  <div class="item-thumb item-thumb--resumo">
+                    <img
+                      class="item-thumb-img"
+                      [src]="'/api/v1/midias/' + midia"
+                      [alt]="linha.nome"
+                      width="48"
+                      height="48"
+                      loading="lazy"
+                      decoding="async"
+                      (error)="registrarErroMidia(midia)"
+                    />
+                  </div>
+                } @else {
+                  <div
+                    class="item-thumb item-thumb--mono item-thumb--resumo"
+                    aria-hidden="true"
+                  >
+                    {{ inicialProduto(linha.nome) }}
+                  </div>
                 }
-                <div class="total-comanda">
-                  <p class="total-valor">
-                    <strong>Total dos itens: {{ moeda(resumo.total) }}</strong>
-                  </p>
-                  <p class="nota-moeda">
-                    Valores em BRL. Este resumo inclui somente os itens; não inclui frete, gorjeta ou taxa
-                    de serviço.
+                <div class="item-resumo-titulo">
+                  <h4>{{ indice + 1 }}. {{ linha.quantidade }} × {{ linha.nome }}</h4>
+                  <p>
+                    Preço base: {{ moeda(linha.precoBase) }} · Valor de cada configuração:
+                    {{ moeda(linha.precoUnitario) }}
                   </p>
                 </div>
-                @if (!carrinho.confirmado()) {
-                  <button
-                    hlmBtn
-                    class="cta btn-confirmar-resumo"
-                    type="button"
-                    (click)="confirmarResumo()"
-                    [disabled]="carrinho.ocupado() || !carrinho.online()"
-                  >
-                    Confirmar composição e valores
-                  </button>
+              </div>
+              @if (linha.adicionais.length) {
+                <ul>
+                  @for (adicional of linha.adicionais; track adicional.adicionalId) {
+                    <li>
+                      {{ adicional.quantidade }} × {{ adicional.nome }}:
+                      {{ moeda(adicional.total) }}
+                    </li>
+                  }
+                </ul>
+              }
+              @for (escolha of linha.escolhas; track $index) {
+                <p>
+                  {{ escolha.grupo }}: {{ escolha.quantidade }} × {{ escolha.nome }} · Acréscimo por
+                  escolha: {{ moeda(escolha.acrescimo) }} · Total da escolha:
+                  {{ moeda(escolha.total) }}
+                </p>
+                @if (escolha.adicionais.length) {
+                  <ul>
+                    @for (adicional of escolha.adicionais; track adicional.adicionalId) {
+                      <li>
+                        {{ adicional.quantidade }} × {{ adicional.nome }} por escolha ·
+                        {{ moeda(adicional.precoUnitario) }} cada
+                      </li>
+                    }
+                  </ul>
                 }
-              </section>
-            } @else if (carrinho.ocupado()) {
-              <p role="status" class="aviso-comanda">Conferindo preços e disponibilidade atuais…</p>
-            } @else if (modalRevisaoAberto() && carrinho.online() && carrinho.itens().length) {
-              <button hlmBtn type="button" (click)="carrinho.calcular()">Revisar meu pedido</button>
-            }
-
+              }
+              <p class="subtotal-linha">
+                <strong>Subtotal do item: {{ moeda(linha.subtotal) }}</strong>
+              </p>
+            </article>
+          }
+          <div class="total-comanda">
+            <p class="total-valor">
+              <strong>Total dos itens: {{ moeda(resumo.total) }}</strong>
+            </p>
+            <p class="nota-moeda">
+              Valores em BRL. Este resumo inclui somente os itens; não inclui frete, gorjeta ou taxa
+              de serviço.
+            </p>
           </div>
+          @if (!carrinho.confirmado()) {
+            <button
+              hlmBtn
+              class="cta btn-confirmar-resumo"
+              type="button"
+              (click)="confirmarResumo()"
+              [disabled]="carrinho.ocupado() || !carrinho.online()"
+            >
+              Confirmar composição e valores
+            </button>
+          }
         </section>
-      </dialog>
-
-      <div #finalizacao [class.confirmacao-oculta]="!exibirConfirmacao() || modalRevisaoAberto()">
-        @if (carrinho.confirmado()) {
-          <p role="status" class="resumo-confirmado">
-            Resumo confirmado. O envio do pedido exige confirmação separada.
-          </p>
-        }
-        <app-confirmar-pedido [apresentacaoCliente]="apresentacaoCliente()" />
-      </div>
+      } @else if (carrinho.ocupado()) {
+        <p role="status" class="aviso-comanda">Conferindo preços e disponibilidade atuais…</p>
+      }
+      </ng-template>
     </section>
   `,
   styleUrls: ['../catalogo/catalogo.css', './carrinho.css'],
 })
-export class CarrinhoComponent {
+export class CarrinhoComponent implements OnInit {
+  readonly previaCliente = input(false);
   readonly apresentacaoCliente = input(false);
   readonly consultandoCatalogo = input(false);
   private readonly catalogoConhecido = new Map<string, ProdutoPublico>();
@@ -388,6 +414,10 @@ export class CarrinhoComponent {
       const ids = itens.map((item) => item.linha.produtoId);
       untracked(() => void this.catalogoMidia?.garantir?.(contexto.unidadeId, contexto.canal, ids));
     });
+  }
+
+  ngOnInit(): void {
+    if (this.apresentacaoCliente() && !this.carrinho.resumo()) void this.carrinho.calcular();
   }
 
   midiaDoItem(item: ItemCarrinho): string | null {
@@ -426,6 +456,12 @@ export class CarrinhoComponent {
 
   exibirConfirmacao(): boolean {
     if (this.carrinho.resumo()) return true;
+    if (
+      this.apresentacaoCliente() &&
+      this.carrinho.contexto()?.canal === 'DELIVERY' &&
+      this.carrinho.itens().length
+    )
+      return true;
     if (!this.carrinho.online() && this.carrinho.itens().length) return true;
     if (!this.confirmarComp) return false;
     return Boolean(
@@ -452,7 +488,7 @@ export class CarrinhoComponent {
   async confirmarResumo(): Promise<void> {
     await this.carrinho.calcular(true);
     if (!this.carrinho.confirmado()) return;
-    this.fecharRevisao();
+    if (this.modalRevisaoAberto()) this.fecharRevisao();
     afterNextRender(
       () => {
         const titulo =

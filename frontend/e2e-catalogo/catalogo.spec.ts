@@ -453,8 +453,7 @@ test('S02-UI03: gestão real, mídia, combo, valores reconfirmados e rede nos ci
   const desktop = page.viewportSize()!.width > 800;
   if (desktop) {
     await expect(previa.getByText('Seu carrinho está vazio.', { exact: true })).toBeVisible();
-    await expect(previa.getByRole('status')).toHaveText('0 itens');
-    await expect(previa.getByRole('link', { name: 'Ver carrinho', exact: true })).toHaveCount(0);
+    await expect(previa.getByRole('link', { name: 'Revisar meu pedido' })).toHaveCount(0);
   } else {
     await expect(previa).toBeHidden();
   }
@@ -535,18 +534,20 @@ test('S02-UI03: gestão real, mídia, combo, valores reconfirmados e rede nos ci
   await configurarCombo(page, combo, '2', '2', true);
   await configurarCombo(page, combo, '1', '1', false);
   if (desktop) {
-    await expect(previa.getByRole('status')).toHaveText('3 itens');
-    const linhas = previa.getByRole('listitem');
+    await expect(previa.getByRole('heading', { name: '3 itens' })).toBeVisible();
+    const linhas = previa.getByRole('article', { name: /^Item / });
     await expect(linhas).toHaveCount(2);
-    await expect(linhas.nth(0).getByText('2 ×', { exact: true })).toBeVisible();
-    await expect(linhas.nth(1).getByText('1 ×', { exact: true })).toBeVisible();
+    await expect(linhas.nth(0).getByLabel(/Quantidade de/)).toHaveValue('2');
+    await expect(linhas.nth(1).getByLabel(/Quantidade de/)).toHaveValue('1');
     await expect(previa.getByText(combo.nome, { exact: true })).toHaveCount(2);
-    await expect(previa.getByText(/R\$/)).toHaveCount(0);
   }
   const carregamentosAntesDoCarrinho = documentosCarregados.length;
   await abrirCarrinhoPelaVitrine(page);
   const carrinho = page.getByRole('region', { name: 'Meu carrinho', exact: true });
-  await expect(carrinho.getByRole('article')).toHaveCount(2);
+  const configuracoes = carrinho.getByRole('article', { name: /^Item / });
+  await expect(configuracoes).toHaveCount(2);
+  await expect(carrinho.getByRole('region', { name: 'Resumo dos itens' })).toBeVisible();
+  await expect(carrinho.getByRole('dialog')).toHaveCount(0);
   expect(documentosCarregados).toHaveLength(carregamentosAntesDoCarrinho);
   const editarComposicao = carrinho.getByRole('button', {
     name: 'Editar composição do item 2',
@@ -611,7 +612,7 @@ test('S02-UI03: gestão real, mídia, combo, valores reconfirmados e rede nos ci
   calculo = resposta(page, '/api/v1/carrinho/calcular', 'POST');
   await carrinho.getByRole('button', { name: 'Revisar meu pedido', exact: true }).click();
   expect((await calculo).status()).toBe(422);
-  await expect(carrinho.getByRole('article')).toHaveCount(2);
+  await expect(configuracoes).toHaveCount(2);
   await expect(
     carrinho.getByText(
       'Os itens foram preservados. Edite as escolhas indisponíveis; nenhuma substituição foi feita.',
@@ -645,7 +646,7 @@ test('S02-UI03: gestão real, mídia, combo, valores reconfirmados e rede nos ci
   await expect(canal).toHaveValue('DELIVERY');
   await cancelarFiltros.click();
   await abrirCarrinhoPelaVitrine(page);
-  await expect(carrinho.getByRole('article')).toHaveCount(2);
+  await expect(configuracoes).toHaveCount(2);
   await navegarUi(page, '/cardapio');
   await campoBusca.fill(combo.nome);
   await categoria.click();
@@ -670,7 +671,7 @@ test('S02-UI03: gestão real, mídia, combo, valores reconfirmados e rede nos ci
     'aria-pressed',
     'true',
   );
-  if (desktop) await expect(previa.getByRole('status')).toHaveText('0 itens');
+  if (desktop) await expect(previa.getByText('Seu carrinho está vazio.')).toBeVisible();
   await expect(abrirFiltros).toBeFocused();
   await navegarUi(page, '/carrinho');
   await expect(carrinho.getByText('Seu carrinho está vazio.', { exact: true })).toBeVisible();

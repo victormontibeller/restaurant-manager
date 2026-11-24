@@ -55,6 +55,12 @@
   border-radius: var(--radius);
 }
 
+:host(.enderecos-finalizacao) button[aria-pressed='true'] {
+  border-color: var(--accent-foreground);
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
 :host(.enderecos-finalizacao) .cotacao-entrega {
   margin: 12px 0 0;
   padding: 12px;

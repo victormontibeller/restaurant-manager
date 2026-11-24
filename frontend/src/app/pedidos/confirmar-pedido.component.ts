@@ -106,7 +106,9 @@ export class ConfirmarPedidoComponent {
       !!this.envio.pendente(this.tipoMesa()) ||
       !!this.confirmado() ||
       (this.carrinho.itens().length > 0 &&
-        (this.carrinho.confirmado() || (!!contexto && this.contextoRevisado() === contexto)))
+        (contexto?.canal === 'DELIVERY' ||
+          this.carrinho.confirmado() ||
+          (!!contexto && this.contextoRevisado() === contexto)))
     );
   }
 

@@ -1,5 +1,21 @@
 # Checkpoint de execução
 
+## Revisão do carrinho e endereços do cliente — 2026-11-24
+
+No checkout local, **Revisar meu pedido** abre a página **Meu carrinho**,
+com cálculo dos itens e acesso aos endereços salvos. O checkout preenche o
+endereço quando há um único cadastro e aproveita o nome e o telefone do
+perfil quando faltam no endereço. **Gerenciar endereços** leva à seção de
+endereços em **Minha conta**. [Diretrizes da interface](09_UI_GUIDELINES.md#carrinho-e-finalização).
+
+Tipos, formatação, lógica, build e a suíte de templates do frontend passaram.
+O Chromium conferiu a navegação e o perfil em 360, 768 e 1280 px com login na
+API da demo e endereços fictícios no navegador. O carrinho foi preservado no
+retorno do login do visitante. A revisão do pedido assistido e a conta da
+equipe passaram na reexecução. A cotação aprovada foi simulada e uma rejeição
+da API da demo manteve o envio desabilitado. A PWA local `da0193dfe784e6910ef8`
+aguarda publicação na demo e a matriz completa de homologação permanece pendente.
+
 ## Editorial Bistrô — integração em main, 2026-11-24
 
 A [PR #23](https://github.com/victormontibeller/restaurant-manager/pull/23)

@@ -242,10 +242,10 @@ Mensagens de indisponibilidade e perda de conexão continuam visíveis durante
 a consulta do cardápio.
 
 No desktop, a prévia do carrinho acompanha a rolagem da vitrine e mostra a
-contagem, a unidade e o canal. Com itens, lista até três configurações, com
-nome e quantidade, e indica quantas ficaram de fora. **Ver carrinho** abre
-a página completa na aplicação. Os valores calculados pelo servidor, a edição
-e o envio ficam nessa página. Celular e tablet usam o atalho móvel.
+contagem, a unidade, o canal e as configurações adicionadas. **Revisar meu
+pedido** abre **Meu carrinho** na mesma aba. Celular e tablet usam o atalho móvel.
+O resumo calculado pelo servidor, a confirmação dos valores e o envio ficam
+na página do carrinho.
 
 ### Carrinho e finalização
 
@@ -253,10 +253,14 @@ O mesmo frontend Angular atende celular, tablet e desktop. Em **Meu carrinho**,
 cada configuração tem nome, descrição, quantidade e ações de edição e remoção.
 Quando o produto tem foto, a miniatura acompanha o nome. A composição por
 unidade mostra os nomes e as quantidades das escolhas e dos adicionais.
-O desktop mostra os itens e a revisão lado a lado. No celular, a página empilha os
-painéis e mantém a ação de revisão ou confirmação acessível acima da
-navegação inferior. O resumo apresenta os subtotais e o total calculados
-pelo servidor e permite expandir a composição e os preços de cada linha.
+O resumo apresenta a composição, os subtotais e o total calculados pelo
+servidor. Em telas estreitas, os painéis ficam empilhados acima da navegação
+inferior.
+
+Ao abrir o carrinho para delivery, o cliente autenticado vê os endereços
+salvos. Se tiver só um, os campos são preenchidos automaticamente. Se tiver
+mais, o cliente escolhe qual usar. Nome e telefone do perfil preenchem os
+campos de contato quando o endereço ainda não tem esses dados.
 
 Ao confirmar os valores, o foco segue para **Enviar pedido**. O formulário
 apresenta os campos do canal e o botão principal ocupa a largura disponível
@@ -286,7 +290,7 @@ Comanda e rodadas ficam lado a lado no desktop e empilhadas no celular. O
 andamento das rodadas usa o contexto da mesa. Avisos de fechamento, perda
 de conexão e recuperação aparecem próximos das ações correspondentes.
 
-**Minha conta** mostra nome, telefone, e-mail, verificação, data de cadastro e perfil. O titular pode editar nome e telefone. Clientes consultam os endereços salvos. A equipe vê suas unidades e fusos dentro da gestão. A edição usa o formulário de endereço na própria página.
+**Minha conta** mostra nome, telefone, e-mail, verificação, data de cadastro e perfil. O titular pode editar nome e telefone. Para clientes, **Gerenciar endereços** leva à lista e ao formulário de **Meus endereços** na mesma página. A equipe vê suas unidades e fusos dentro da gestão.
 Os formulários de entrada, cadastro, recuperação e verificação exibem rótulos
 e feedback junto aos campos. A navegação preserva o destino original da jornada.
 

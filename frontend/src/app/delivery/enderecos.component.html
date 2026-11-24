@@ -48,6 +48,7 @@
                   type="button"
                   [class.secundario]="apresentacaoCliente()"
                   [attr.aria-label]="modoConta() ? 'Editar endereço ' + e.descricao : null"
+                  [attr.aria-pressed]="unidadeId() ? id === e.id : null"
                   (click)="usar(e, true)"
                   [disabled]="store.ocupado() || !!store.pendente() || bloqueado() || consultando()"
                 >
@@ -65,11 +66,9 @@
               </div>
             </li>
           } @empty {
-            @if (modoConta()) {
-              <li class="lista-enderecos-estado">
-                {{ consultando() ? 'Consultando endereços…' : erro() ? 'Os endereços não puderam ser carregados.' : 'Nenhum endereço salvo.' }}
-              </li>
-            }
+            <li class="lista-enderecos-estado">
+              {{ carregandoLista() ? 'Consultando endereços…' : erroLista() ? 'Os endereços não puderam ser carregados.' : 'Nenhum endereço salvo.' }}
+            </li>
           }
         </ul>
         <div
@@ -93,6 +92,17 @@
             Próximos endereços
           </button>
         </div>
+        @if (erroLista(); as mensagem) {
+          <p role="alert">{{ mensagem }}</p>
+          <button
+            type="button"
+            class="secundario"
+            (click)="carregar(pagina())"
+            [disabled]="consultando() || store.ocupado()"
+          >
+            Tentar carregar endereços novamente
+          </button>
+        }
       </div>
     }
     <form #form="ngForm" (ngSubmit)="salvar()">
@@ -134,7 +144,11 @@
             Novo endereço
           </button>
           @if (unidadeId()) {
-            <button type="button" (click)="calcular()" [disabled]="!form.valid">
+            <button
+              type="button"
+              (click)="calcular()"
+              [disabled]="!form.valid || subtotal() === null"
+            >
               Calcular e confirmar entrega
             </button>
           }
