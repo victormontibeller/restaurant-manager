@@ -1,5 +1,24 @@
 # Checkpoint de execução
 
+## Lista única no carrinho e cadastro de endereço em diálogo — 2026-11-24
+
+O carrinho do cliente concentra composição, subtotais e confirmação de
+valores em uma lista de itens. Na entrega, o seletor usa os endereços salvos e
+**Novo endereço** abre um diálogo para cadastrar ou usar o endereço só no
+pedido. Trocar o endereço invalida a cotação anterior. [Diretrizes da interface](09_UI_GUIDELINES.md#carrinho-e-finalização).
+
+Tipos, formatação, lógica e build do frontend passaram. Uma reexecução no
+Chromium com o pacote publicado em 360, 768 e 1280 px confirmou lista única,
+seleção, cancelamento pelo teclado, foco, cadastro, uso avulso, tratamento de
+falha de salvamento e acesso aos endereços pelo perfil. A cotação e o
+salvamento foram simulados no navegador e o envio de pedidos foi bloqueado.
+
+A [demo do Mac](https://demo.localhost:8095/cardapio) confirmou o commit
+`1352bed` às 17h14, com PWA `0aaefdd6434047cd5799`. As 375 classes Java e as
+37 migrações coincidem com a release anterior. As abas com a versão antiga
+podem aplicar a atualização da PWA quando terminarem o carrinho em andamento.
+A matriz completa de homologação permanece pendente.
+
 ## Revisão do carrinho e endereços do cliente — 2026-11-24
 
 No checkout local, **Revisar meu pedido** abre a página **Meu carrinho**,
