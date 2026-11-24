@@ -56,6 +56,7 @@ A execução segue o [guia](24_AGENT_EXECUTION.md) e mantém o [checkpoint](25_E
 
 ## Documentos relacionados
 
+- [Pendências de backend do Editorial Bistrô](evidencias/frontend/RELATORIO-PENDENCIAS-BACKEND.md) — plano proposto para as evoluções após a integração do frontend.
 - [Critérios comuns de entrega](12_DEFINITION_OF_DONE.md)
 - [Decisões e premissas](00_PROJECT_VISION.md)
 - [Pendências externas e piloto](23_PILOT_IMPLEMENTATION.md)

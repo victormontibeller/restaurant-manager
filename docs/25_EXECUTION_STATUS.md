@@ -25,6 +25,11 @@ registra capturas, resultados, reexecuções e os limites da verificação. A
 homologação completa no Hermes, em dispositivos físicos e com provedor real
 segue pendente.
 
+A revisão de 24/11 reconciliou [os 25 itens de backend](evidencias/frontend/RELATORIO-PENDENCIAS-BACKEND.md)
+com a `main` em `4c15787`. O plano propõe começar por conta, sessões e
+endereços. CPF, autoexclusão e cobrança antes do preparo na retirada dependem
+de decisão de produto.
+
 ## Faixa inferior da Gestão — 2026-11-18
 
 A [demo local](https://demo.localhost:8095/gestao/pedidos) confirmou o commit `f82f286` às 19h24, com PWA `b593797947695774682f` e JAR `237f08d0d4f1ab8c993ccb3bb8baea2e677ff8c9714934db36578dedaa7843a1`. Gestão, Cozinha e Minha conta da equipe ganharam o espaço antes reservado pelo diagnóstico permanente. A faixa inferior aparece quando a PWA tem aviso ou ação disponível. O diagnóstico manual da equipe fica na tela de entrada. As classes Java e as migrações SQL do pacote coincidiram byte a byte com a release anterior.
