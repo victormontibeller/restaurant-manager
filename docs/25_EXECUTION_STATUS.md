@@ -13,8 +13,16 @@ O Chromium conferiu a navegação e o perfil em 360, 768 e 1280 px com login na
 API da demo e endereços fictícios no navegador. O carrinho foi preservado no
 retorno do login do visitante. A revisão do pedido assistido e a conta da
 equipe passaram na reexecução. A cotação aprovada foi simulada e uma rejeição
-da API da demo manteve o envio desabilitado. A PWA local `da0193dfe784e6910ef8`
-aguarda publicação na demo e a matriz completa de homologação permanece pendente.
+da API da demo manteve o envio desabilitado.
+
+O publicador confirmou o commit `7cfdd87` na
+[demo do Mac](https://demo.localhost:8095/cardapio) às 16h57, com PWA
+`da0193dfe784e6910ef8`. As 375 classes Java e as 37 migrações coincidem com
+a release anterior. Em uma aba nova no Chrome, **Revisar meu pedido** abriu
+`/carrinho` com o produto, o resumo e os campos do endereço salvo preenchidos.
+O atalho **Gerenciar endereços** levou à lista no perfil e voltar ao carrinho
+manteve o produto. A aba original foi preservada com os itens em memória.
+A matriz completa de homologação permanece pendente.
 
 ## Editorial Bistrô — integração em main, 2026-11-24
 
