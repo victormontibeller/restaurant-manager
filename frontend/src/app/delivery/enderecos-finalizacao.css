@@ -55,10 +55,56 @@
   border-radius: var(--radius);
 }
 
-:host(.enderecos-finalizacao) button[aria-pressed='true'] {
-  border-color: var(--accent-foreground);
-  background: var(--accent);
-  color: var(--accent-foreground);
+.selecao-entrega {
+  display: grid;
+  gap: 10px;
+}
+
+.selecao-entrega select {
+  width: 100%;
+  min-height: 48px;
+  margin-block-start: 4px;
+  border-radius: var(--radius);
+  background: var(--card);
+  font-size: 1rem;
+}
+
+.selecao-entrega :is(p, .acoes) {
+  margin: 0;
+}
+
+.endereco-selecionado {
+  color: var(--muted-foreground);
+  overflow-wrap: anywhere;
+}
+
+.cadastro-endereco {
+  position: fixed;
+  inset: 0;
+  width: min(640px, calc(100% - 24px));
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  padding: clamp(16px, 4vw, 24px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--foreground);
+  box-shadow: 0 24px 60px rgb(0 0 0 / 28%);
+}
+
+.cadastro-endereco::backdrop {
+  background: rgb(0 0 0 / 48%);
+}
+
+:host(.enderecos-finalizacao) .cadastro-endereco fieldset {
+  padding: 0;
+  border: 0;
+}
+
+.cancelar-cadastro {
+  margin-block-start: 12px;
 }
 
 :host(.enderecos-finalizacao) .cotacao-entrega {

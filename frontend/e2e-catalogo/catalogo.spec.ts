@@ -546,7 +546,11 @@ test('S02-UI03: gestão real, mídia, combo, valores reconfirmados e rede nos ci
   const carrinho = page.getByRole('region', { name: 'Meu carrinho', exact: true });
   const configuracoes = carrinho.getByRole('article', { name: /^Item / });
   await expect(configuracoes).toHaveCount(2);
-  await expect(carrinho.getByRole('region', { name: 'Resumo dos itens' })).toBeVisible();
+  await expect(
+    carrinho.getByRole('button', { name: 'Confirmar composição e valores' }),
+  ).toBeVisible();
+  await expect(carrinho.getByRole('region', { name: 'Resumo dos itens' })).toHaveCount(0);
+  await expect(carrinho.getByRole('article')).toHaveCount(2);
   await expect(carrinho.getByRole('dialog')).toHaveCount(0);
   expect(documentosCarregados).toHaveLength(carregamentosAntesDoCarrinho);
   const editarComposicao = carrinho.getByRole('button', {
@@ -571,7 +575,8 @@ test('S02-UI03: gestão real, mídia, combo, valores reconfirmados e rede nos ci
   expect(resumo.linhas).toHaveLength(2);
   expect(resumo.linhas[0].precoUnitario).toBe('46.00');
   expect(resumo.total).toBe('127.00');
-  await expect(carrinho.getByText('Total dos itens: R$ 127,00', { exact: true })).toBeVisible();
+  const total = carrinho.getByText('Total dos itens:', { exact: true }).locator('..');
+  await expect(total).toContainText('127,00');
 
   await atualizarOferta(request, token, combo.id, { preco: '42.00' });
   calculo = resposta(page, '/api/v1/carrinho/calcular', 'POST');
@@ -596,17 +601,9 @@ test('S02-UI03: gestão real, mídia, combo, valores reconfirmados e rede nos ci
       exact: true,
     }),
   ).toBeVisible();
-  const resumoAtual = carrinho.getByRole('region', { name: 'Resumo dos itens', exact: true });
-  await capturar(
-    page,
-    resumoAtual.getByRole('heading', { level: 4 }).first(),
-    'carrinho-composicao-163',
-  );
-  await capturar(
-    page,
-    resumoAtual.getByText('Total dos itens: R$ 163,00', { exact: true }),
-    'carrinho-resumo-163',
-  );
+  await expect(total).toContainText('163,00');
+  await capturar(page, configuracoes.first(), 'carrinho-composicao-163');
+  await capturar(page, total, 'carrinho-resumo-163');
 
   await atualizarOferta(request, token, simples.id, { disponivel: false });
   calculo = resposta(page, '/api/v1/carrinho/calcular', 'POST');

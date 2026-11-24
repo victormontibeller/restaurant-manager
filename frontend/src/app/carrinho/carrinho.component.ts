@@ -72,7 +72,7 @@ import { ItemCarrinho } from './modelos';
         </p>
       }
 
-      <div class="t-items">
+      <section class="t-items" aria-label="Itens do carrinho">
         @for (item of carrinho.itens(); track item.linha.id; let indice = $index) {
           <article
             class="item t-item item-comanda"
@@ -113,7 +113,7 @@ import { ItemCarrinho } from './modelos';
                   }
                 </div>
                 @for (detalhe of detalhesItem(item); track $index) {
-                  <p class="t-mods" aria-hidden="true">{{ detalhe }}</p>
+                  <p class="t-mods" [attr.aria-hidden]="apresentacaoCliente() ? null : true">{{ detalhe }}</p>
                 }
               </div>
             </div>
@@ -183,14 +183,16 @@ import { ItemCarrinho } from './modelos';
         } @empty {
           <p class="vazio">Seu carrinho está vazio.</p>
         }
-      </div>
+      </section>
 
       @if (carrinho.itens().length) {
         <div class="t-sum">
-          <div class="muted">
-            <span>Itens</span>
-            <span>{{ totalEstimado() }}</span>
-          </div>
+          @if (!apresentacaoCliente()) {
+            <div class="muted">
+              <span>Itens</span>
+              <span>{{ totalEstimado() }}</span>
+            </div>
+          }
           @if (carrinho.contexto()?.canal === 'DELIVERY') {
             <div class="muted">
               <span>Entrega</span>
@@ -198,13 +200,15 @@ import { ItemCarrinho } from './modelos';
             </div>
           }
           <div class="total">
-            <span>Total parcial</span>
+            <span>{{ apresentacaoCliente() ? 'Total dos itens:' : 'Total parcial' }}</span>
             <span>{{ totalEstimado() }}</span>
           </div>
         </div>
         @if (carrinho.confirmado()) {
           <p class="fresh">Valores conferidos pelo restaurante.</p>
-        } @else {
+        } @else if (apresentacaoCliente() && carrinho.ocupado()) {
+          <p role="status" class="fresh">Conferindo preços e disponibilidade…</p>
+        } @else if (!apresentacaoCliente() || !carrinho.resumo()) {
           <p class="fresh">Valores estimados até a revisão do pedido.</p>
         }
         <div class="acoes acoes-revisar">
@@ -213,6 +217,8 @@ import { ItemCarrinho } from './modelos';
               <span>Revisar meu pedido</span>
               <span class="amount" aria-hidden="true">{{ totalEstimado() }}</span>
             </a>
+          } @else if (apresentacaoCliente() && carrinho.resumo() && !carrinho.confirmado()) {
+            <ng-container [ngTemplateOutlet]="confirmarValores" />
           } @else {
             <button
               hlmBtn
@@ -229,9 +235,7 @@ import { ItemCarrinho } from './modelos';
         </div>
       }
 
-      @if (apresentacaoCliente()) {
-        <ng-container [ngTemplateOutlet]="revisao" />
-      } @else if (!previaCliente()) {
+      @if (!apresentacaoCliente() && !previaCliente()) {
         <dialog
           #modalRevisao
           class="cfg-dlg revisao-dlg"
@@ -361,20 +365,24 @@ import { ItemCarrinho } from './modelos';
             </p>
           </div>
           @if (!carrinho.confirmado()) {
-            <button
-              hlmBtn
-              class="cta btn-confirmar-resumo"
-              type="button"
-              (click)="confirmarResumo()"
-              [disabled]="carrinho.ocupado() || !carrinho.online()"
-            >
-              Confirmar composição e valores
-            </button>
+            <ng-container [ngTemplateOutlet]="confirmarValores" />
           }
         </section>
       } @else if (carrinho.ocupado()) {
         <p role="status" class="aviso-comanda">Conferindo preços e disponibilidade atuais…</p>
       }
+      </ng-template>
+
+      <ng-template #confirmarValores>
+        <button
+          hlmBtn
+          class="cta btn-confirmar-resumo"
+          type="button"
+          (click)="confirmarResumo()"
+          [disabled]="carrinho.ocupado() || !carrinho.online()"
+        >
+          Confirmar composição e valores
+        </button>
       </ng-template>
     </section>
   `,
@@ -571,15 +579,15 @@ export class CarrinhoComponent implements OnInit {
     if (calculada) {
       const linhas: string[] = [];
       if (calculada.escolhas.length) {
-        linhas.push(calculada.escolhas.map((e) => e.nome).join(' · '));
+        linhas.push(calculada.escolhas.map((e) => `${e.quantidade} × ${e.nome}`).join(' · '));
         for (const esc of calculada.escolhas) {
           for (const add of esc.adicionais) {
-            linhas.push(`+ ${add.nome} (${moeda(add.total)})`);
+            linhas.push(`+ ${add.quantidade} × ${add.nome} (${moeda(add.total)})`);
           }
         }
       }
       for (const add of calculada.adicionais) {
-        linhas.push(`+ ${add.nome} (${moeda(add.total)})`);
+        linhas.push(`+ ${add.quantidade} × ${add.nome} (${moeda(add.total)})`);
       }
       return linhas.length ? linhas : ['Sem adicionais extras'];
     }

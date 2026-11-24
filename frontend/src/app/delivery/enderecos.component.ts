@@ -11,6 +11,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { mensagemErro, moeda } from '../catalogo/modelos';
 import { MinhaConta, PERFIL_PROPRIO } from '../identidade/perfil-proprio';
@@ -22,7 +23,7 @@ import { EnderecosService } from './enderecos.service';
 
 @Component({
   selector: 'app-enderecos',
-  imports: [FormsModule],
+  imports: [FormsModule, NgTemplateOutlet],
   templateUrl: './enderecos.component.html',
   styleUrls: ['../operacao.css', './enderecos-finalizacao.css'],
   styles: `form{display:grid;gap:.75rem}fieldset{min-width:0;display:grid;gap:.75rem}input,button{min-height:48px}input{width:100%}li{margin-block:.5rem}`,
@@ -35,6 +36,7 @@ export class EnderecosComponent {
   readonly apresentacaoCliente = input(false);
   readonly unidadeId = input('');
   private readonly campoDescricao = viewChild<ElementRef<HTMLInputElement>>('campoDescricao');
+  private readonly dialogoCadastro = viewChild<ElementRef<HTMLDialogElement>>('dialogoCadastro');
   readonly subtotal = input<string | null>(null);
   readonly bloqueado = input(false);
   readonly entrega = output<EntregaConfirmada | null>();
@@ -43,6 +45,15 @@ export class EnderecosComponent {
   private readonly navegacao = inject(NavegacaoProtegidaService);
   private readonly chave = 'enderecos:' + crypto.randomUUID();
   readonly lista = signal<EnderecoCliente[]>([]);
+  protected readonly selecionado = signal<EnderecoCliente | null>(null);
+  protected readonly opcoesEntrega = computed(() => {
+    const selecionado = this.selecionado();
+    const lista = this.lista();
+    return selecionado && !lista.some((endereco) => endereco.id === selecionado.id)
+      ? [selecionado, ...lista]
+      : lista;
+  });
+  protected readonly cadastroAberto = signal(false);
   readonly pagina = signal(0);
   readonly erro = signal('');
   readonly erroLista = signal('');
@@ -51,6 +62,9 @@ export class EnderecosComponent {
   protected readonly carregandoLista = signal(false);
   private readonly cotando = signal(false);
   readonly consultando = computed(() => this.carregandoLista() || this.cotando());
+  protected readonly formularioBloqueado = computed(
+    () => this.bloqueado() || this.consultando() || this.store.ocupado() || !!this.store.pendente(),
+  );
   readonly moeda = moeda;
   readonly campos: {
     chave: keyof EnderecoPedido;
@@ -93,6 +107,7 @@ export class EnderecosComponent {
   private geracaoCotacao = 0;
   private conta = '';
   private perfilEntrega: Pick<MinhaConta, 'nome' | 'telefone'> | null = null;
+  protected cadastro = this.enderecoVazio();
 
   constructor() {
     effect(() => {
@@ -102,6 +117,9 @@ export class EnderecosComponent {
       this.geracao++;
       this.perfilEntrega = null;
       untracked(() => {
+        this.dialogoCadastro()?.nativeElement.close();
+        this.cadastroAberto.set(false);
+        this.cadastro = this.enderecoVazio();
         this.novo();
         this.lista.set([]);
         this.pagina.set(0);
@@ -139,11 +157,20 @@ export class EnderecosComponent {
       uf: '',
     };
   }
-  private normalizado(): EnderecoPedido {
+  private enderecoVazio(): EnderecoCliente {
     return {
-      ...this.endereco,
-      cep: this.endereco.cep.replace(/\D/g, ''),
-      uf: this.endereco.uf.toUpperCase(),
+      id: crypto.randomUUID(),
+      versao: 0,
+      descricao: '',
+      endereco: this.vazio(),
+      ativo: true,
+    };
+  }
+  private normalizado(endereco = this.endereco): EnderecoPedido {
+    return {
+      ...endereco,
+      cep: endereco.cep.replace(/\D/g, ''),
+      uf: endereco.uf.toUpperCase(),
     };
   }
   modoConta(): boolean {
@@ -151,6 +178,54 @@ export class EnderecosComponent {
   }
   cliente(): boolean {
     return this.sessao.identidade()?.perfil === 'CLIENTE';
+  }
+  protected modoEscolha(): boolean {
+    return this.apresentacaoCliente() && !!this.unidadeId() && this.cliente();
+  }
+  protected contatoCompleto(): boolean {
+    const nome = this.endereco.destinatario?.trim() ?? '';
+    const telefone = this.endereco.contato?.trim() ?? '';
+    return nome.length > 0 && nome.length <= 100 && telefone.length > 0 && telefone.length <= 40;
+  }
+  protected selecionarEndereco(id: string): void {
+    if (this.selecionado()?.id === id) return;
+    const endereco = this.opcoesEntrega().find((opcao) => opcao.id === id);
+    if (endereco) this.usar(endereco);
+    else this.novo();
+    this.erro.set('');
+    this.aviso.set('');
+  }
+  protected abrirCadastro(completar = false): void {
+    const dialogo = this.dialogoCadastro()?.nativeElement;
+    if (!dialogo || this.formularioBloqueado()) return;
+    const selecionado = this.selecionado();
+    this.cadastro = completar && selecionado ? structuredClone(selecionado) : this.enderecoVazio();
+    this.erro.set('');
+    this.aviso.set('');
+    this.cadastroAberto.set(true);
+    dialogo.showModal();
+  }
+  protected fecharCadastro(evento?: Event): void {
+    evento?.preventDefault();
+    if (this.store.ocupado()) return;
+    this.dialogoCadastro()?.nativeElement.close();
+    this.cadastroAberto.set(false);
+    if (!this.store.pendente()) this.erro.set('');
+  }
+  protected async aplicarCadastro(salvar: boolean): Promise<void> {
+    if (!this.cadastroAberto() || this.formularioBloqueado()) return;
+    const entrada = {
+      ...this.cadastro,
+      descricao: this.cadastro.descricao.trim() || 'Meu endereço',
+      endereco: this.normalizado(this.cadastro.endereco),
+    };
+    if (salvar) {
+      this.alterar();
+      await this.salvar(entrada);
+      return;
+    }
+    this.usar({ ...entrada, id: crypto.randomUUID(), versao: 0, descricao: 'Só neste pedido' });
+    this.fecharCadastro();
   }
   alterar(): void {
     this.geracaoCotacao++;
@@ -163,6 +238,7 @@ export class EnderecosComponent {
     this.descricao = '';
     this.id = crypto.randomUUID();
     this.versao = 0;
+    this.selecionado.set(null);
     this.alterar();
     if (focar && this.modoConta()) this.campoDescricao()?.nativeElement.focus();
   }
@@ -174,13 +250,15 @@ export class EnderecosComponent {
     this.descricao = e.descricao;
     this.id = e.id;
     this.versao = e.versao;
+    if (this.modoEscolha())
+      this.selecionado.set({ ...e, endereco: structuredClone(this.endereco) });
     this.alterar();
     if (focar && this.modoConta()) this.campoDescricao()?.nativeElement.focus();
   }
   async carregar(pagina: number, inicial = false): Promise<void> {
     if (!this.cliente() || pagina < 0 || this.store.ocupado() || this.consultando()) return;
     const geracao = this.geracao;
-    const preencherEntrega = inicial && !!this.unidadeId() && this.apresentacaoCliente();
+    const preencherEntrega = inicial && this.modoEscolha();
     this.carregandoLista.set(true);
     this.erroLista.set('');
     try {
@@ -208,7 +286,11 @@ export class EnderecosComponent {
   }
   async calcular(): Promise<void> {
     const subtotal = this.subtotal();
-    if (subtotal === null || this.bloqueado() || this.consultando() || this.store.pendente())
+    if (
+      subtotal === null ||
+      this.formularioBloqueado() ||
+      (this.modoEscolha() && (!this.selecionado() || !this.contatoCompleto()))
+    )
       return;
     this.alterar();
     const geracao = this.geracaoCotacao;
@@ -254,6 +336,8 @@ export class EnderecosComponent {
         this.aviso.set('Endereço salvo.');
       }
       await this.carregar(this.pagina());
+      if (geracao === this.geracao && salvo.id === this.cadastro.id && this.cadastroAberto())
+        this.fecharCadastro();
     } catch (erro) {
       if (geracao === this.geracao) this.erro.set(mensagemErro(erro));
     }

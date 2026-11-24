@@ -1140,7 +1140,20 @@ test('S03-UI07 delivery comercial confirma endereço e taxa e admite recusa por 
   );
   const cliente = await loginUi(page, fixture().contas.clienteA);
   await montarCarrinho(page, catalogo.simples, 'DELIVERY', 1);
+  const entrega = page.getByRole('region', { name: 'Endereço de entrega', exact: true });
+  const novoEndereco = entrega.getByRole('button', { name: 'Novo endereço', exact: true });
+  await expect(entrega.getByLabel('Rua ou avenida', { exact: true })).toBeHidden();
+  await novoEndereco.click();
+  const cadastro = page.getByRole('dialog', { name: 'Novo endereço', exact: true });
+  await expect(cadastro.getByLabel('Nome deste endereço')).toBeFocused();
+  await expect(cadastro.getByRole('button', { name: 'Salvar e usar endereço' })).toBeDisabled();
+  await page.keyboard.press('Escape');
+  await expect(cadastro).toBeHidden();
+  await expect(novoEndereco).toBeFocused();
+  await novoEndereco.click();
+  const apelido = 'Entrega teste ' + randomUUID().slice(0, 8);
   for (const [rotulo, valor] of Object.entries({
+    'Nome deste endereço': apelido,
     'Nome de quem recebe': 'Cliente fictício',
     'Telefone para contato': '11999999999',
     'Rua ou avenida': 'Rua fictícia',
@@ -1150,8 +1163,17 @@ test('S03-UI07 delivery comercial confirma endereço e taxa e admite recusa por 
     UF: 'SP',
     CEP: '01000000',
   }))
-    await page.getByLabel(rotulo, { exact: true }).fill(valor);
-  await page.getByRole('button', { name: 'Calcular e confirmar entrega', exact: true }).click();
+    await cadastro.getByLabel(rotulo, { exact: true }).fill(valor);
+  await cadastro.getByRole('button', { name: 'Salvar e usar endereço', exact: true }).click();
+  await expect(cadastro).toBeHidden();
+  await expect(entrega.getByRole('combobox', { name: 'Endereço salvo' })).toHaveValue(
+    (
+      await ok<{ id: string; descricao: string }[]>(
+        await api(request, cliente, '/api/v1/clientes/me/enderecos'),
+      )
+    ).find((endereco) => endereco.descricao === apelido)!.id,
+  );
+  await entrega.getByRole('button', { name: 'Calcular e confirmar entrega', exact: true }).click();
   await expect(page.getByRole('status').filter({ hasText: /Centro.*Entrega/ })).toContainText(
     '5,00',
   );
