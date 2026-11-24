@@ -83,7 +83,7 @@
   margin-block-start: 4px;
   padding: 8px 28px 8px 12px;
   border-radius: var(--radius);
-  background: var(--card);
+  background-color: var(--card);
   font-size: 0.875rem;
   text-overflow: ellipsis;
 }
