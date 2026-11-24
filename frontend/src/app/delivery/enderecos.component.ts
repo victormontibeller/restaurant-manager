@@ -18,18 +18,20 @@ import { MinhaConta, PERFIL_PROPRIO } from '../identidade/perfil-proprio';
 import { SessaoService } from '../identidade/sessao.service';
 import { EnderecoPedido } from '../pedidos/modelos';
 import { NavegacaoProtegidaService } from '../rotas/navegacao-protegida.service';
+import { HlmButton } from '../ui/button';
 import { EnderecoCliente, EntregaConfirmada, OrcamentoEntrega } from './modelos';
 import { EnderecosService } from './enderecos.service';
 
 @Component({
   selector: 'app-enderecos',
-  imports: [FormsModule, NgTemplateOutlet],
+  imports: [FormsModule, NgTemplateOutlet, HlmButton],
   templateUrl: './enderecos.component.html',
   styleUrls: ['../operacao.css', './enderecos-finalizacao.css'],
   styles: `form{display:grid;gap:.75rem}fieldset{min-width:0;display:grid;gap:.75rem}input,button{min-height:48px}input{width:100%}li{margin-block:.5rem}`,
   host: {
     '[class.enderecos-finalizacao]': 'apresentacaoCliente()',
     '[class.enderecos-conta]': 'modoConta()',
+    '[class.enderecos-selecao]': 'modoEscolha()',
   },
 })
 export class EnderecosComponent {

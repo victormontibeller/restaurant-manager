@@ -60,13 +60,32 @@
   gap: 10px;
 }
 
+:host(.enderecos-selecao) {
+  margin: 0;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+}
+
+:host(.enderecos-selecao) h3 {
+  font: 500 1.25rem / 1.2 var(--font-serif);
+}
+
+.selecao-entrega .acoes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+}
+
 .selecao-entrega select {
   width: 100%;
   min-height: 48px;
   margin-block-start: 4px;
+  padding: 8px 28px 8px 12px;
   border-radius: var(--radius);
   background: var(--card);
-  font-size: 1rem;
+  font-size: 0.875rem;
+  text-overflow: ellipsis;
 }
 
 .selecao-entrega :is(p, .acoes) {

@@ -54,8 +54,9 @@
       }
       <div class="acoes">
         <button
+          hlmBtn
+          variant="ghost"
           type="button"
-          class="secundario"
           aria-haspopup="dialog"
           (click)="abrirCadastro()"
           [disabled]="formularioBloqueado()"
@@ -64,6 +65,8 @@
         </button>
         @if (selecionado() && !contatoCompleto()) {
           <button
+            hlmBtn
+            variant="outline"
             type="button"
             aria-haspopup="dialog"
             (click)="abrirCadastro(true)"
@@ -73,6 +76,8 @@
           </button>
         } @else {
           <button
+            hlmBtn
+            variant="outline"
             type="button"
             (click)="calcular()"
             [disabled]="!selecionado() || subtotal() === null || formularioBloqueado()"
@@ -191,8 +196,13 @@
   }
   @if (cotacao(); as c) {
     <p class="cotacao-entrega" role="status">
-      {{ c.regiao }} · Entrega {{ moeda(c.taxa) }} · mínimo de itens {{ moeda(c.minimo) }} · total
-      com entrega {{ moeda(c.total) }}.
+      {{ c.regiao }} · Entrega {{ moeda(c.taxa) }}
+      @if (+c.minimo > 0 || !modoEscolha()) {
+        · mínimo de itens {{ moeda(c.minimo) }}
+      }
+      @if (!modoEscolha()) {
+        · total com entrega {{ moeda(c.total) }}
+      }
     </p>
   }
   @if (!cadastroAberto()) {

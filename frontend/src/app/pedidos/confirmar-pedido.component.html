@@ -5,6 +5,9 @@
   [attr.aria-busy]="carregandoMesas() || (apresentacaoCliente() && envio.ocupado())"
 >
   <header class="cabecalho-painel">
+    @if (apresentacaoCliente()) {
+      <span class="finalizacao-icone" aria-hidden="true"><app-icone nome="sacola" /></span>
+    }
     <div>
       @if (apresentacaoCliente()) {
         <h2 id="enviar-pedido-titulo" tabindex="-1">Enviar pedido</h2>
@@ -103,45 +106,74 @@
       />
     }
     @if (!assistido() && carrinho.contexto()?.canal !== 'MESA') {
-      <label for="pagamento-pedido">Como deseja pagar?</label>
-      <select
-        id="pagamento-pedido"
-        #meio
-        [value]="pagamento"
-        (change)="pagamento = meio.value === 'ONLINE' ? 'ONLINE' : 'PRESENCIAL'"
-        [disabled]="envio.ocupado() || !!envio.pendente(tipoMesa())"
-      >
-        <option value="PRESENCIAL">{{ rotuloPagamentoPresencial() }}</option>
-        <option value="ONLINE">Pagar online com Mercado Pago</option>
-      </select>
-      @if (pagamento === 'ONLINE') {
-        <p>
-          O pedido aguardará a confirmação do pagamento antes do aceite do restaurante. O prazo é
-          definido pela unidade e será exibido no pedido.
-        </p>
+      @if (apresentacaoCliente()) {
+        <fieldset
+          class="pagamento-cliente"
+          [disabled]="envio.ocupado() || !!envio.pendente(tipoMesa())"
+        >
+          <legend>Como deseja pagar?</legend>
+          <div class="pagamento-opcoes">
+            <label class="selecao pagamento-opcao">
+              <input
+                type="radio"
+                name="pagamento-cliente"
+                [checked]="pagamento === 'PRESENCIAL'"
+                (change)="pagamento = 'PRESENCIAL'"
+              />
+              <span>{{ rotuloPagamentoPresencial() }}</span>
+            </label>
+            <label class="selecao pagamento-opcao">
+              <input
+                type="radio"
+                name="pagamento-cliente"
+                [checked]="pagamento === 'ONLINE'"
+                (change)="pagamento = 'ONLINE'"
+              />
+              <span>Pagar online com Mercado Pago</span>
+            </label>
+          </div>
+        </fieldset>
+      } @else {
+        <label for="pagamento-pedido">Como deseja pagar?</label>
+        <select
+          id="pagamento-pedido"
+          #meio
+          [value]="pagamento"
+          (change)="pagamento = meio.value === 'ONLINE' ? 'ONLINE' : 'PRESENCIAL'"
+          [disabled]="envio.ocupado() || !!envio.pendente(tipoMesa())"
+        >
+          <option value="PRESENCIAL">{{ rotuloPagamentoPresencial() }}</option>
+          <option value="ONLINE">Pagar online com Mercado Pago</option>
+        </select>
+        @if (pagamento === 'ONLINE') {
+          <p>O pedido aguarda a confirmação do pagamento antes do aceite do restaurante.</p>
+        }
       }
     }
-    <label for="observacao-pedido">Observação de preparo</label>
-    <textarea
-      id="observacao-pedido"
-      #observacoes
-      maxlength="500"
-      [value]="observacao"
-      (input)="observacao = observacoes.value"
-      [disabled]="envio.ocupado() || !!envio.pendente(tipoMesa())"
-    ></textarea>
-    <p class="texto-secundario">
-      @if (apresentacaoCliente()) {
-        @if (tipoMesa()) {
-          A rodada segue para a cozinha após a confirmação do servidor.
-        } @else {
-          O pedido fica sujeito ao aceite do restaurante.
+    <div class="observacao-preparo">
+      <div class="observacao-rotulo">
+        <label for="observacao-pedido">Observação de preparo</label>
+        @if (apresentacaoCliente()) {
+          <span id="observacao-opcional">Opcional</span>
         }
-      } @else {
+      </div>
+      <textarea
+        id="observacao-pedido"
+        #observacoes
+        maxlength="500"
+        [value]="observacao"
+        [attr.placeholder]="apresentacaoCliente() ? 'Ex.: sem cebola' : null"
+        [attr.aria-describedby]="apresentacaoCliente() ? 'observacao-opcional' : null"
+        (input)="observacao = observacoes.value"
+        [disabled]="envio.ocupado() || !!envio.pendente(tipoMesa())"
+      ></textarea>
+    </div>
+    @if (!apresentacaoCliente()) {
+      <p class="texto-secundario">
         O envio depende da confirmação do servidor. Pedidos de delivery/retirada aguardam aceite;
         mesa autorizada segue para a cozinha.
-      }
-    </p>
+      </p>
+    }
     @if (envio.pendente(tipoMesa()) && (!apresentacaoCliente() || !enviando())) {
       <p class="aviso" role="status">
         Envio sem confirmação. Os dados originais foram preservados nesta aba. Consulte antes de
@@ -165,6 +197,32 @@
             Reenviar a mesma intenção
           </button>
         }
+      </div>
+    } @else if (apresentacaoCliente()) {
+      <div class="finalizacao-rodape">
+        @if (totalFinal(); as total) {
+          <div class="finalizacao-total">
+            <span
+              >{{ entrega() ? 'Total com entrega' : tipoMesa() ? 'Total da rodada' : 'Total do pedido' }}</span
+            >
+            <strong>{{ moeda(total) }}</strong>
+          </div>
+        }
+        <p id="orientacao-envio-pedido" class="texto-secundario" aria-live="polite">
+          {{ orientacaoEnvio() }}
+        </p>
+        <button
+          hlmBtn
+          size="lg"
+          class="confirmacao-acao"
+          type="button"
+          aria-describedby="orientacao-envio-pedido"
+          (click)="enviar()"
+          [disabled]="!podeEnviar()"
+        >
+          {{ envio.ocupado() ? 'Confirmando envio…' : assistido() ? 'Enviar pedido assistido' : tipoMesa() ? 'Enviar rodada para a cozinha' : 'Enviar pedido para aceite' }}
+          <app-icone nome="seta" />
+        </button>
       </div>
     } @else {
       <button class="confirmacao-acao" type="button" (click)="enviar()" [disabled]="!podeEnviar()">

@@ -731,7 +731,7 @@ test('S04-UI08: checkout externo volta pendente e só consulta confiável inicia
 }) => {
   await loginUi(page, fixture().contas.clienteA);
   await montarCarrinho(page, catalogo.simples, 'RETIRADA', 1);
-  await page.getByLabel('Como deseja pagar?', { exact: true }).selectOption('ONLINE');
+  await page.getByRole('radio', { name: 'Pagar online com Mercado Pago', exact: true }).check();
   const envio = page.waitForResponse(
     (r) => new URL(r.url()).pathname === '/api/v1/pedidos' && r.request().method() === 'POST',
   );

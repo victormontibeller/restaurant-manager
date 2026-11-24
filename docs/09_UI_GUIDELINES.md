@@ -263,12 +263,14 @@ abre um diálogo para salvar o cadastro ou usar o endereço só naquele pedido.
 Nome e telefone do perfil preenchem os campos de contato quando disponíveis.
 Trocar o endereço selecionado exige uma nova cotação.
 
-Ao confirmar os valores, o foco segue para **Enviar pedido**. O formulário
-apresenta os campos do canal e o botão principal ocupa a largura disponível
-no celular. Se uma cotação deixar de valer, o envio permanece desabilitado
-até nova confirmação. Um envio pendente mantém a consulta e a recuperação
-da mesma intenção. O visitante pode entrar na conta e voltar ao carrinho
-pela navegação da aplicação.
+Ao confirmar os valores, o foco segue para **Enviar pedido**. O cliente
+escolhe o pagamento entre opções visíveis e pode incluir uma observação de
+preparo. O total final aparece perto do botão terracota de envio, com a taxa
+incorporada após a cotação. O rodapé indica o passo que falta para liberar o
+envio. Se uma cotação deixar de valer, o envio permanece desabilitado até nova
+confirmação. Um envio pendente mantém a consulta e a recuperação da mesma
+intenção. O visitante pode entrar na conta e voltar ao carrinho pela navegação
+da aplicação.
 
 ### Meus pedidos e acompanhamento
 
