@@ -9,6 +9,7 @@
   "include": [
     "playwright*.config.ts",
     "e2e/**/*.ts",
+    "e2e-layout/**/*.ts",
     "e2e-identidade/**/*.ts",
     "e2e-recuperacao/**/*.ts",
     "e2e-cadastro/**/*.ts",

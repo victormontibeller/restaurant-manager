@@ -6,11 +6,13 @@ import {
   DestroyRef,
   ElementRef,
   ViewChild,
+  afterRenderEffect,
   effect,
   inject,
   input,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { HlmButton } from '../ui/button';
@@ -47,6 +49,7 @@ export class VitrineComponent {
   @Input() modo: 'cardapio' | 'carrinho' = 'cardapio';
   readonly cardapioCliente = input(false);
   readonly unidadeExterna = input<string | undefined>();
+  private readonly faixaCategorias = viewChild<ElementRef<HTMLElement>>('faixaCategorias');
   private focoAnterior: HTMLElement | null = null;
   @ViewChild('configuracao') private configuracao?: ElementRef<HTMLDialogElement>;
   @ViewChild('carrinhoLateral') private carrinhoLateral?: CarrinhoComponent;
@@ -93,6 +96,22 @@ export class VitrineComponent {
   categoriaId = '';
 
   constructor() {
+    const vitrine = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    afterRenderEffect((onCleanup) => {
+      const faixa = this.faixaCategorias()?.nativeElement;
+      if (!this.cardapioCliente() || !faixa) return;
+      const observador = new ResizeObserver(([entrada]) => {
+        vitrine.style.setProperty(
+          '--cardapio-categorias-altura',
+          `${entrada.borderBoxSize[0].blockSize}px`,
+        );
+      });
+      observador.observe(faixa, { box: 'border-box' });
+      onCleanup(() => {
+        observador.disconnect();
+        vitrine.style.removeProperty('--cardapio-categorias-altura');
+      });
+    });
     const rede = () => {
       this.cancelarConsulta();
       this.aberto.set(false);

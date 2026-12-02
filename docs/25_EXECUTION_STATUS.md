@@ -1,5 +1,19 @@
 # Checkpoint de execução
 
+## Cabeçalho fixo no cardápio — 2026-12-01
+
+O cabeçalho permanece no topo enquanto o banner acompanha a rolagem. As
+categorias ficam logo abaixo do cabeçalho e a prévia do carrinho, no desktop,
+fica abaixo das categorias. [Diretrizes do cardápio](09_UI_GUIDELINES.md#cardápio-do-cliente).
+
+Na branch `codex/sprint-10-carrinho-cliente`, o build da PWA, a checagem de
+tipos, a formatação e os testes de lógica passaram. A suíte Playwright de layout
+passou nos cinco projetos com catálogo simulado, nome longo e fonte ampliada
+a 200%. Cobriu duas posições de rolagem, a seleção de categoria e a abertura
+do carrinho pelo teclado. No Chromium, o pacote local também manteve as barras
+alinhadas em 360, 768 e 1280 px com o catálogo público da demo.
+A matriz completa do release integrado em homologação segue pendente.
+
 ## Finalização do pedido no visual do cliente — 2026-11-24
 
 **Enviar pedido** usa o padrão visual do cardápio em entrega, pagamento,

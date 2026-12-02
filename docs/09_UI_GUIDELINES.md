@@ -229,6 +229,10 @@ dedica pouco mais da metade da largura à fotografia. No celular, parte de
 linha, seguidos pela unidade e pelo canal ativos e pela faixa rolável de
 categorias. Clientes autenticados também podem alternar para **Meus favoritos**.
 
+Ao rolar o cardápio, o banner sai de vista e o cabeçalho do restaurante
+permanece no topo. A faixa de categorias para logo abaixo do cabeçalho e
+continua acessível. No desktop, a prévia do carrinho fica abaixo das duas barras.
+
 O painel de filtros abre pela base no celular e fica centralizado nas telas
 maiores. **Aplicar filtros** seleciona unidade e canal juntos. **Cancelar** e
 **Escape** descartam a edição e devolvem o foco. Se houver itens no carrinho,
