@@ -7,11 +7,15 @@ categorias ficam logo abaixo do cabeçalho e a prévia do carrinho, no desktop,
 fica abaixo das categorias. [Diretrizes do cardápio](09_UI_GUIDELINES.md#cardápio-do-cliente).
 
 Na branch `codex/sprint-10-carrinho-cliente`, o build da PWA, a checagem de
-tipos, a formatação e os testes de lógica passaram. A suíte Playwright de layout
+tipos, a formatação e os testes de lógica e de templates passaram. A suíte Playwright de layout
 passou nos cinco projetos com catálogo simulado, nome longo e fonte ampliada
 a 200%. Cobriu duas posições de rolagem, a seleção de categoria e a abertura
-do carrinho pelo teclado. No Chromium, o pacote local também manteve as barras
-alinhadas em 360, 768 e 1280 px com o catálogo público da demo.
+do carrinho pelo teclado.
+
+A [demo do Mac](https://demo.localhost:8095/cardapio) confirmou o commit
+`4c48c3e` às 23h17, com PWA `687a611d3108b66c6dd3`. Na versão publicada,
+o Chromium confirmou o alinhamento em dois pontos da lista, o retorno ao
+banner e a abertura do carrinho em 360, 768 e 1280 px com o catálogo da demo.
 A matriz completa do release integrado em homologação segue pendente.
 
 ## Finalização do pedido no visual do cliente — 2026-11-24
