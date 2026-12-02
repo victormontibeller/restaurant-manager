@@ -34,6 +34,7 @@ O [checkpoint](25_EXECUTION_STATUS.md) distingue essa entrega das etapas externa
 | [Acessos](11_ACCESS_CONTROL.md) | `11_ACCESS_CONTROL.md` | Perfis, ações, unidades e matriz |
 | [Critérios de entrega](12_DEFINITION_OF_DONE.md) | `12_DEFINITION_OF_DONE.md` | Qualidade, testes e evidências |
 | [Roadmap](13_ROADMAP.md) | `13_ROADMAP.md` | Sequência, dependências e rastreabilidade |
+| [Pendências de backend do Editorial Bistrô](evidencias/frontend/RELATORIO-PENDENCIAS-BACKEND.md) | `evidencias/frontend/RELATORIO-PENDENCIAS-BACKEND.md` | Situação de BE-01 a BE-25 e plano proposto |
 | [Regras de negócio](20_BUSINESS_RULES.md) | `20_BUSINESS_RULES.md` | Estados, comanda, recebimentos e devoluções |
 | [Integrações](21_INTEGRATIONS.md) | `21_INTEGRATIONS.md` | SDKs, Mercado Pago, e-mail e eventos |
 | [Ambientes e operação](22_PRODUCTION_RUNBOOK.md) | `22_PRODUCTION_RUNBOOK.md` | Local, Linux, release, backup e restore |

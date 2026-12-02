@@ -169,6 +169,9 @@
   box-shadow: 0 3px 0 var(--border, #e5ded3);
   min-width: 0;
 }
+.conta-modulo-enderecos {
+  scroll-margin-block-start: 6rem;
+}
 .conta-modulo--alerta {
   background: var(--amber-bg, #fffaf2);
   border-color: var(--amber-border, #dfbe89);

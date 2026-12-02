@@ -413,7 +413,7 @@
 .rail {
   grid-area: rail;
   position: sticky;
-  top: 72px;
+  top: var(--cliente-cabecalho-altura, 0px);
   z-index: 6;
   display: flex;
   flex-direction: row;
@@ -1107,15 +1107,20 @@
 }
 
 /* ---------- Comanda lateral (Ticket) ---------- */
+:host(.cardapio-cliente) {
+  --cardapio-topo-lista: calc(
+    var(--cliente-cabecalho-altura, 0px) + var(--cardapio-categorias-altura, 0px)
+  );
+}
+
+:host(.cardapio-cliente) .menu :is(button, input, select, a) {
+  scroll-margin-block-start: calc(var(--cardapio-topo-lista) + 4px);
+}
+
 .ticket-col {
   grid-area: ticket;
   position: sticky;
-  top: 140px;
-}
-
-.abrir-carrinho-desktop {
-  width: 100%;
-  margin-block: 0.75rem;
+  top: var(--cardapio-topo-lista);
 }
 
 .ticket-col.modo-pagina-carrinho {
@@ -1271,7 +1276,6 @@ dialog.configurador-dialogo::backdrop {
   }
 
   .rail {
-    top: 68px;
     gap: 6px;
     padding: 6px 16px 8px 4px;
     scroll-padding-inline: 16px;
@@ -1464,7 +1468,6 @@ dialog.configurador-dialogo::backdrop {
   }
 
   .rail {
-    top: 60px;
     width: 100%;
     max-width: 100%;
     margin: 0;

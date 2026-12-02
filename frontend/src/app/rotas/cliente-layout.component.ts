@@ -26,7 +26,7 @@ import { MarcaService } from './marca.service';
     AlternarTemaComponent,
   ],
   template: `
-    <header class="client-header" [class.vitrine-cliente]="visualCliente(pagina.activatedRouteData)" [class.cabecalho-convite]="pagina.activatedRouteData['formulario'] === 'convite'">
+    <header #cabecalho class="client-header" [class.vitrine-cliente]="visualCliente(pagina.activatedRouteData)" [class.cabecalho-fixo]="pagina.activatedRouteData['cabecalhoFixo']" [class.cabecalho-convite]="pagina.activatedRouteData['formulario'] === 'convite'">
       <a routerLink="/cardapio" class="restaurant-brand" aria-label="Ir ao cardápio"><span class="brand-mark" aria-hidden="true">
         @if (marca.logoUrl() && !marca.erroLogo()) {
           <img [src]="marca.logoUrl()" alt="" width="46" height="46" decoding="async" (error)="marca.marcarErroLogo()" />
@@ -55,6 +55,7 @@ export class ClienteLayoutComponent {
   readonly marca = inject(MarcaService);
   readonly sessao = inject(SessaoService);
   readonly mesa = inject(SessaoMesaService);
+  private readonly cabecalho = viewChild.required<ElementRef<HTMLElement>>('cabecalho');
   private readonly navMovel = viewChild.required<ElementRef<HTMLElement>>('navMovel');
   private readonly carrinho = inject(CarrinhoService);
   readonly quantidade = this.carrinho.quantidadeItens;
@@ -71,10 +72,16 @@ export class ClienteLayoutComponent {
     const raiz = layout.parentElement ?? layout;
     const destroy = inject(DestroyRef);
     afterNextRender(() => {
+      const cabecalho = this.cabecalho().nativeElement;
       const nav = this.navMovel().nativeElement;
       const observador = new ResizeObserver(() => {
+        layout.style.setProperty(
+          '--cliente-cabecalho-altura',
+          `${cabecalho.getBoundingClientRect().height}px`,
+        );
         raiz.style.setProperty('--cliente-nav-altura', `${nav.offsetHeight}px`);
       });
+      observador.observe(cabecalho, { box: 'border-box' });
       observador.observe(nav, { box: 'border-box' });
       destroy.onDestroy(() => {
         observador.disconnect();

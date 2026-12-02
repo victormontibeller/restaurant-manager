@@ -74,6 +74,11 @@
         </div>
       </dl>
     }
+    @if (identidade()?.perfil === 'CLIENTE') {
+      <button hlmBtn variant="outline" type="button" (click)="irAosEnderecos()">
+        Gerenciar endereços
+      </button>
+    }
     <ng-content select="[acoes-conta]" />
   </aside>
 
@@ -186,9 +191,13 @@
       }
     </section>
     @if (identidade()?.perfil === 'CLIENTE') {
-      <section class="conta-modulo" aria-label="Endereços de entrega">
-        <p class="modulo-eyebrow">Delivery e retirada</p>
-        <ng-content select="[enderecos-conta]" />
+      <section
+        #secaoEnderecos
+        class="conta-modulo conta-modulo-enderecos"
+        aria-label="Endereços de entrega"
+        tabindex="-1"
+      >
+        <app-enderecos enderecos-conta [apresentacaoCliente]="true" />
       </section>
     }
   </div>

@@ -4,123 +4,293 @@
   } @else {
     <h3>{{ unidadeId() ? 'Entrega e endereço' : 'Meus endereços' }}</h3>
   }
-  <div class="paineis-enderecos">
-    @if (cliente()) {
-      <div class="lista-enderecos">
-        @if (modoConta()) {
-          <h3>Endereços salvos</h3>
+  @if (modoEscolha()) {
+    @let atual = selecionado();
+    @let avulso = atual?.versao === 0;
+    @let faltaContato = atual && !contatoCompleto();
+    @let acaoEdicao = avulso ? 'Editar endereço deste pedido' : 'Completar dados de entrega';
+    <div class="selecao-entrega">
+      @if (opcoesEntrega().length) {
+        <label>
+          Endereço salvo
+          <select
+            [ngModel]="atual?.id ?? ''"
+            (ngModelChange)="selecionarEndereco($event)"
+            [disabled]="formularioBloqueado()"
+          >
+            <option value="" disabled>Selecione um endereço</option>
+            @for (opcao of opcoesEntrega(); track opcao.id) {
+              <option [value]="opcao.id">
+                {{ opcao.versao === 0 ? 'Só neste pedido' : opcao.descricao }} ·
+                {{ opcao.endereco.logradouro }}, {{ opcao.endereco.numero }}
+              </option>
+            }
+          </select>
+        </label>
+      } @else if (carregandoLista()) {
+        <p role="status">Consultando endereços…</p>
+      } @else if (!erroLista()) {
+        <p>Nenhum endereço salvo.</p>
+      }
+      <ng-container [ngTemplateOutlet]="paginacao" />
+
+      @if (erroLista(); as mensagem) {
+        <p role="alert">{{ mensagem }}</p>
+        <button
+          type="button"
+          class="secundario"
+          (click)="carregar(pagina())"
+          [disabled]="consultando() || store.ocupado()"
+        >
+          Tentar carregar endereços novamente
+        </button>
+      }
+      @if (atual) {
+        <p class="endereco-selecionado" aria-live="polite">
+          {{ atual.endereco.logradouro }}, {{ atual.endereco.numero }}
+          @if (atual.endereco.complemento) {
+            · {{ atual.endereco.complemento }}
+          }
+          <br />{{ atual.endereco.bairro }}, {{ atual.endereco.cidade }} · {{ atual.endereco.uf }}
+          @if (contatoCompleto()) {
+            <br />{{ atual.endereco.destinatario }} · {{ atual.endereco.contato }}
+          }
+        </p>
+      }
+      <div class="acoes">
+        <button
+          hlmBtn
+          variant="ghost"
+          type="button"
+          aria-haspopup="dialog"
+          (click)="abrirCadastro()"
+          [disabled]="formularioBloqueado()"
+        >
+          Novo endereço
+        </button>
+        @if (atual && (avulso || faltaContato)) {
+          <button
+            hlmBtn
+            variant="outline"
+            type="button"
+            aria-haspopup="dialog"
+            (click)="abrirCadastro(atual)"
+            [disabled]="formularioBloqueado()"
+          >
+            {{ acaoEdicao }}
+          </button>
         }
-        <ul>
-          @for (e of lista(); track e.id) {
-            <li>
-              <span class="logradouro-endereco">
-                <strong>{{ e.descricao }}</strong> · {{ e.endereco.logradouro }},
-                {{ e.endereco.numero }}
+        @if (!faltaContato) {
+          <button
+            hlmBtn
+            variant="outline"
+            type="button"
+            (click)="calcular()"
+            [disabled]="!atual || subtotal() === null || formularioBloqueado()"
+          >
+            Calcular e confirmar entrega
+          </button>
+        }
+      </div>
+    </div>
+    <dialog
+      #dialogoCadastro
+      class="cadastro-endereco"
+      aria-labelledby="cadastro-endereco-titulo"
+      (cancel)="fecharCadastro($event)"
+    >
+      <h3 id="cadastro-endereco-titulo">
+        {{ cadastro.id === atual?.id ? acaoEdicao : 'Novo endereço' }}
+      </h3>
+      @if (cadastroAberto()) {
+        <ng-container
+          [ngTemplateOutlet]="formEndereco"
+          [ngTemplateOutletContext]="{ cadastroModal: true }"
+        />
+      }
+      <ng-container [ngTemplateOutlet]="feedbackEndereco" />
+      <button
+        type="button"
+        class="secundario cancelar-cadastro"
+        (click)="fecharCadastro()"
+        [disabled]="store.ocupado()"
+      >
+        Cancelar
+      </button>
+    </dialog>
+  } @else {
+    <div class="paineis-enderecos">
+      @if (cliente()) {
+        <div class="lista-enderecos">
+          @if (modoConta()) {
+            <h3>Endereços salvos</h3>
+          }
+          <ul>
+            @for (e of lista(); track e.id) {
+              <li>
+                <span class="logradouro-endereco">
+                  <strong>{{ e.descricao }}</strong> · {{ e.endereco.logradouro }},
+                  {{ e.endereco.numero }}
+                  @if (modoConta()) {
+                    <span class="localidade-endereco"
+                      >{{ e.endereco.bairro }}, {{ e.endereco.cidade }} · {{ e.endereco.uf }}</span
+                    >
+                  }
+                </span>
                 @if (modoConta()) {
-                  <span class="localidade-endereco"
-                    >{{ e.endereco.bairro }}, {{ e.endereco.cidade }} · {{ e.endereco.uf }}</span
-                  >
+                  <details class="detalhe-endereco">
+                    <summary>Dados de entrega</summary>
+                    <dl>
+                      <dt>CEP</dt>
+                      <dd>{{ e.endereco.cep.slice(0, 5) }}-{{ e.endereco.cep.slice(5) }}</dd>
+                      @if (e.endereco.complemento) {
+                        <dt>Complemento</dt>
+                        <dd>{{ e.endereco.complemento }}</dd>
+                      }
+                      @if (e.endereco.destinatario) {
+                        <dt>Quem recebe</dt>
+                        <dd>{{ e.endereco.destinatario }}</dd>
+                      }
+                      @if (e.endereco.contato) {
+                        <dt>Contato de entrega</dt>
+                        <dd>{{ e.endereco.contato }}</dd>
+                      }
+                    </dl>
+                  </details>
                 }
-              </span>
-              @if (modoConta()) {
-                <details class="detalhe-endereco">
-                  <summary>Dados de entrega</summary>
-                  <dl>
-                    <dt>CEP</dt>
-                    <dd>{{ e.endereco.cep.slice(0, 5) }}-{{ e.endereco.cep.slice(5) }}</dd>
-                    @if (e.endereco.complemento) {
-                      <dt>Complemento</dt>
-                      <dd>{{ e.endereco.complemento }}</dd>
-                    }
-                    @if (e.endereco.destinatario) {
-                      <dt>Quem recebe</dt>
-                      <dd>{{ e.endereco.destinatario }}</dd>
-                    }
-                    @if (e.endereco.contato) {
-                      <dt>Contato de entrega</dt>
-                      <dd>{{ e.endereco.contato }}</dd>
-                    }
-                  </dl>
-                </details>
-              }
-              <div class="acoes-endereco">
-                <button
-                  type="button"
-                  [class.secundario]="apresentacaoCliente()"
-                  [attr.aria-label]="modoConta() ? 'Editar endereço ' + e.descricao : null"
-                  (click)="usar(e, true)"
-                  [disabled]="store.ocupado() || !!store.pendente() || bloqueado() || consultando()"
-                >
-                  {{ modoConta() ? 'Editar' : 'Usar endereço ' + e.descricao }}
-                </button>
-                <button
-                  type="button"
-                  [class.secundario]="apresentacaoCliente()"
-                  [attr.aria-label]="modoConta() ? 'Remover ' + e.descricao : null"
-                  (click)="remover(e)"
-                  [disabled]="store.ocupado() || !!store.pendente() || bloqueado()"
-                >
-                  {{ modoConta() ? 'Remover' : 'Remover ' + e.descricao }}
-                </button>
-              </div>
-            </li>
-          } @empty {
-            @if (modoConta()) {
+                <div class="acoes-endereco">
+                  <button
+                    type="button"
+                    [class.secundario]="apresentacaoCliente()"
+                    [attr.aria-label]="modoConta() ? 'Editar endereço ' + e.descricao : null"
+                    (click)="usar(e, true)"
+                    [disabled]="formularioBloqueado()"
+                  >
+                    {{ modoConta() ? 'Editar' : 'Usar endereço ' + e.descricao }}
+                  </button>
+                  <button
+                    type="button"
+                    [class.secundario]="apresentacaoCliente()"
+                    [attr.aria-label]="modoConta() ? 'Remover ' + e.descricao : null"
+                    (click)="remover(e)"
+                    [disabled]="formularioBloqueado()"
+                  >
+                    {{ modoConta() ? 'Remover' : 'Remover ' + e.descricao }}
+                  </button>
+                </div>
+              </li>
+            } @empty {
               <li class="lista-enderecos-estado">
-                {{ consultando() ? 'Consultando endereços…' : erro() ? 'Os endereços não puderam ser carregados.' : 'Nenhum endereço salvo.' }}
+                {{ carregandoLista() ? 'Consultando endereços…' : erroLista() ? 'Os endereços não puderam ser carregados.' : 'Nenhum endereço salvo.' }}
               </li>
             }
+          </ul>
+          <ng-container [ngTemplateOutlet]="paginacao" />
+          @if (erroLista(); as mensagem) {
+            <p role="alert">{{ mensagem }}</p>
+            <button
+              type="button"
+              class="secundario"
+              (click)="carregar(pagina())"
+              [disabled]="consultando() || store.ocupado()"
+            >
+              Tentar carregar endereços novamente
+            </button>
           }
-        </ul>
-        <div
-          class="acoes paginas-enderecos"
-          [hidden]="apresentacaoCliente() && !consultando() && pagina() === 0 && lista().length < 50"
-        >
+        </div>
+      }
+      <ng-container [ngTemplateOutlet]="formEndereco" />
+    </div>
+  }
+  @if (cotacao(); as c) {
+    <p class="cotacao-entrega" role="status">
+      {{ c.regiao }} · Entrega {{ moeda(c.taxa) }}
+      @if (+c.minimo > 0 || !modoEscolha()) {
+        · mínimo de itens {{ moeda(c.minimo) }}
+      }
+      @if (!modoEscolha()) {
+        · total com entrega {{ moeda(c.total) }}
+      }
+    </p>
+  }
+  @if (!cadastroAberto()) {
+    <ng-container [ngTemplateOutlet]="feedbackEndereco" />
+  }
+  @if (aviso()) {
+    <p role="status">{{ aviso() }}</p>
+  }
+</section>
+
+<ng-template #paginacao>
+  <div
+    class="acoes paginas-enderecos"
+    [hidden]="apresentacaoCliente() && !consultando() && pagina() === 0 && lista().length < 50"
+  >
+    <button
+      type="button"
+      [class.secundario]="apresentacaoCliente()"
+      (click)="carregar(pagina()-1)"
+      [disabled]="consultando() || pagina() === 0"
+    >
+      Endereços anteriores</button
+    ><span>Página {{ pagina()+1 }}</span
+    ><button
+      type="button"
+      [class.secundario]="apresentacaoCliente()"
+      (click)="carregar(pagina()+1)"
+      [disabled]="consultando() || lista().length < 50"
+    >
+      Próximos endereços
+    </button>
+  </div>
+</ng-template>
+
+<ng-template #formEndereco let-cadastroModal="cadastroModal">
+  @let dados = cadastroModal ? cadastro.endereco : endereco;
+  <form
+    #form="ngForm"
+    (ngSubmit)="form.valid && (cadastroModal ? aplicarCadastro(true) : salvar())"
+  >
+    <fieldset [disabled]="formularioBloqueado()">
+      <legend [class.sr-only]="cadastroModal">
+        {{ modoConta() && versao > 0 ? 'Editar endereço' : 'Dados do endereço' }}
+      </legend>
+      @if (cliente()) {
+        <label
+          >Nome deste endereço<input
+            #campoDescricao
+            name="descricaoEndereco"
+            [ngModel]="cadastroModal ? cadastro.descricao : descricao"
+            (ngModelChange)="cadastroModal ? (cadastro.descricao = $event) : (descricao = $event)"
+            [attr.autofocus]="cadastroModal ? '' : null"
+            maxlength="100"
+            placeholder="Casa, trabalho…"
+        /></label>
+      }
+      @for (campo of campos; track campo.chave) {
+        <label
+          ><span>{{ campo.rotulo }}</span
+          ><input
+            [name]="'endereco-'+campo.chave"
+            [(ngModel)]="dados[campo.chave]"
+            (ngModelChange)="!cadastroModal && alterar()"
+            [required]="!campo.opcional"
+            [maxlength]="campo.max"
+            [attr.autocomplete]="campo.autocomplete"
+        /></label>
+      }
+      <div class="acoes">
+        @if (cadastroModal) {
+          <button type="submit" [disabled]="!form.valid">Salvar e usar endereço</button>
           <button
             type="button"
-            [class.secundario]="apresentacaoCliente()"
-            (click)="carregar(pagina()-1)"
-            [disabled]="consultando() || pagina() === 0"
+            class="secundario"
+            (click)="aplicarCadastro(false)"
+            [disabled]="!form.valid"
           >
-            Endereços anteriores</button
-          ><span>Página {{ pagina()+1 }}</span
-          ><button
-            type="button"
-            [class.secundario]="apresentacaoCliente()"
-            (click)="carregar(pagina()+1)"
-            [disabled]="consultando() || lista().length < 50"
-          >
-            Próximos endereços
+            Usar só neste pedido
           </button>
-        </div>
-      </div>
-    }
-    <form #form="ngForm" (ngSubmit)="salvar()">
-      <fieldset [disabled]="store.ocupado() || !!store.pendente() || bloqueado() || consultando()">
-        <legend>{{ modoConta() && versao > 0 ? 'Editar endereço' : 'Dados do endereço' }}</legend>
-        @if (cliente()) {
-          <label
-            >Nome deste endereço<input
-              #campoDescricao
-              name="descricaoEndereco"
-              [(ngModel)]="descricao"
-              maxlength="100"
-              placeholder="Casa, trabalho…"
-          /></label>
-        }
-        @for (campo of campos; track campo.chave) {
-          <label
-            ><span>{{ campo.rotulo }}</span
-            ><input
-              [name]="'endereco-'+campo.chave"
-              [(ngModel)]="endereco[campo.chave]"
-              (ngModelChange)="alterar()"
-              [required]="!campo.opcional"
-              [maxlength]="campo.max"
-              [attr.autocomplete]="campo.autocomplete"
-          /></label>
-        }
-        <div class="acoes">
+        } @else {
           @if (cliente()) {
             <button
               type="submit"
@@ -134,21 +304,24 @@
             Novo endereço
           </button>
           @if (unidadeId()) {
-            <button type="button" (click)="calcular()" [disabled]="!form.valid">
+            <button
+              type="button"
+              (click)="calcular()"
+              [disabled]="!form.valid || subtotal() === null"
+            >
               Calcular e confirmar entrega
             </button>
           }
-        </div>
-      </fieldset>
-    </form>
-  </div>
-  @if (cotacao(); as c) {
-    <p class="cotacao-entrega" role="status">
-      {{ c.regiao }} · Entrega {{ moeda(c.taxa) }} · mínimo de itens {{ moeda(c.minimo) }} · total
-      com entrega {{ moeda(c.total) }}.
-    </p>
-  }
-  @if (store.pendente()) {
+        }
+      </div>
+    </fieldset>
+  </form>
+</ng-template>
+
+<ng-template #feedbackEndereco>
+  @if (store.ocupado()) {
+    <p role="status">Salvando endereço…</p>
+  } @else if (store.pendente()) {
     <p class="aviso">
       O salvamento não foi confirmado. Recupere o mesmo endereço antes de continuar.
     </p>
@@ -159,7 +332,4 @@
   @if (erro()) {
     <p role="alert">{{ erro() }}</p>
   }
-  @if (aviso()) {
-    <p role="status">{{ aviso() }}</p>
-  }
-</section>
+</ng-template>

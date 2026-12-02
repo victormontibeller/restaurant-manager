@@ -4,17 +4,18 @@ import { Component, DestroyRef, effect, inject, input, signal } from '@angular/c
 import { ROUTES, RouterLink } from '@angular/router';
 import { CarrinhoService } from '../carrinho/carrinho.service';
 import { ContextoCarrinho } from '../carrinho/modelos';
-import { mensagemErro } from '../catalogo/modelos';
+import { mensagemErro, moeda } from '../catalogo/modelos';
 import { SessaoService } from '../identidade/sessao.service';
 import { Mesa } from '../mesas/modelos';
 import { SessaoMesaService } from '../mesas/sessao-mesa.service';
 import { HlmButton } from '../ui/button';
+import { IconeComponent } from '../rotas/icone.component';
 import { PedidoEnvioService } from './pedido-envio.service';
 import { AcessosOperacao, EnvioPedido, Pedido, nomeEstado } from './modelos';
 
 @Component({
   selector: 'app-confirmar-pedido',
-  imports: [RouterLink, HlmButton, EnderecosComponent],
+  imports: [RouterLink, HlmButton, EnderecosComponent, IconeComponent],
   templateUrl: './confirmar-pedido.component.html',
   styleUrls: ['../operacao.css', './confirmar-pedido.component.css'],
   host: { '[class.finalizacao-cliente]': 'apresentacaoCliente()' },
@@ -38,6 +39,7 @@ export class ConfirmarPedidoComponent {
   readonly podeReenviar = signal(false);
   readonly acoes = signal<string[]>([]);
   readonly nomeEstado = nomeEstado;
+  protected readonly moeda = moeda;
   get observacao(): string {
     return this.rascunho().observacao;
   }
@@ -106,7 +108,9 @@ export class ConfirmarPedidoComponent {
       !!this.envio.pendente(this.tipoMesa()) ||
       !!this.confirmado() ||
       (this.carrinho.itens().length > 0 &&
-        (this.carrinho.confirmado() || (!!contexto && this.contextoRevisado() === contexto)))
+        (contexto?.canal === 'DELIVERY' ||
+          this.carrinho.confirmado() ||
+          (!!contexto && this.contextoRevisado() === contexto)))
     );
   }
 
@@ -195,6 +199,26 @@ export class ConfirmarPedidoComponent {
       this.sessao.identidade()?.perfil === 'CLIENTE' ||
       (this.assistido() && this.acoes().includes('pedido.criar_assistido'))
     );
+  }
+
+  protected totalFinal(): string | null {
+    if (this.carrinho.contexto()?.canal === 'DELIVERY') {
+      return this.entrega()?.orcamento.total ?? null;
+    }
+    return this.carrinho.resumo()?.total ?? null;
+  }
+
+  protected orientacaoEnvio(): string {
+    if (!this.carrinho.online()) return 'Reconecte-se para continuar.';
+    if (!this.carrinho.confirmado()) return 'Confirme os valores do carrinho para continuar.';
+    if (this.carrinho.contexto()?.canal === 'DELIVERY' && !this.entrega()) {
+      return 'Escolha um endereço e confirme a taxa de entrega.';
+    }
+    if (this.tipoMesa()) return 'A rodada segue direto para a cozinha.';
+    if (this.pagamento === 'ONLINE') {
+      return 'O pedido segue para o restaurante após a confirmação do pagamento.';
+    }
+    return 'O pedido fica sujeito ao aceite do restaurante.';
   }
 
   async enviar(): Promise<void> {

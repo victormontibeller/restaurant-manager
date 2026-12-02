@@ -1,7 +1,10 @@
 :host(.finalizacao-cliente) .cartao-formulario {
-  margin: 0;
-  padding: 24px;
-  border-radius: var(--radius);
+  display: grid;
+  gap: 16px;
+  margin: 16px 0 0;
+  padding: clamp(14px, 3vw, 24px);
+  border-radius: var(--radius-lg);
+  background: var(--background);
   box-shadow: none;
   line-height: 1.45;
 }
@@ -11,69 +14,171 @@
 }
 
 :host(.finalizacao-cliente) .cabecalho-painel {
-  margin: 0 0 16px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  margin: 0;
+  padding-block-end: 14px;
+  border-bottom: 1px dashed var(--border);
+  text-align: start;
+}
+
+.finalizacao-icone {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 42px;
+  block-size: 42px;
+  border-radius: 50%;
+  background: var(--primary-soft);
+  color: var(--primary-ink);
 }
 
 :host(.finalizacao-cliente) .cabecalho-painel h2 {
   margin: 0;
   color: var(--foreground);
-  font-family: var(--fonte-editorial);
-  font-size: clamp(1.5rem, 3vw, 2rem);
-  font-weight: 600;
-  line-height: 1.15;
+  font: 500 clamp(1.45rem, 3vw, 2rem) / 1.15 var(--font-serif);
   overflow-wrap: anywhere;
-  scroll-margin-top: 16px;
+  scroll-margin-block-start: 16px;
 }
 
-:host(.finalizacao-cliente) label {
-  margin: 16px 0 6px;
-  font-size: 0.875rem;
-}
-
-:host(.finalizacao-cliente) textarea,
-:host(.finalizacao-cliente) select {
-  background: var(--card);
-  border-radius: var(--radius);
+.pagamento-cliente {
   min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.pagamento-cliente legend,
+:host(.finalizacao-cliente) .observacao-rotulo label {
+  margin: 0;
+  color: var(--foreground);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.pagamento-opcoes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 205px), 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.pagamento-opcao {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 52px;
+  padding: 10px 12px;
+  border: 1px solid var(--input);
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--foreground);
+  font-size: 0.875rem;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.pagamento-opcao:has(input:checked) {
+  border-color: var(--primary-ink);
+  background: var(--primary-soft);
+}
+
+.pagamento-opcao:has(input:focus-visible) {
+  outline: 3px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.pagamento-opcao:has(input:disabled) {
+  cursor: not-allowed;
+}
+
+.pagamento-opcao input {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  margin: 0;
+  accent-color: var(--primary);
+}
+
+.pagamento-opcao input:focus-visible {
+  outline: none;
+}
+
+:host(.finalizacao-cliente) .observacao-rotulo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 10px;
+  margin-bottom: 8px;
+}
+
+.observacao-rotulo span {
+  color: var(--muted-foreground);
+  font-size: 0.8rem;
 }
 
 :host(.finalizacao-cliente) textarea {
-  min-height: 64px;
-  padding: 8px 12px;
+  min-height: 72px;
+  background: var(--card);
+  border-radius: var(--radius);
   font-size: 1rem;
 }
 
-:host(.finalizacao-cliente) select {
-  height: auto;
-  padding: 8px 12px;
-}
-
 :host(.finalizacao-cliente) p {
-  margin: 12px 0;
+  margin: 0;
   font-size: 0.875rem;
   overflow-wrap: anywhere;
 }
 
-:host(.finalizacao-cliente) .confirmacao-acao,
-:host(.finalizacao-cliente) .acoes-envio button {
-  border-radius: var(--radius);
+.finalizacao-rodape {
+  display: grid;
+  gap: 10px;
+  padding-top: 16px;
+  border-top: 1px dashed var(--border);
 }
 
-:host(.finalizacao-cliente) :is(button, a, textarea, select):focus-visible {
+.finalizacao-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-weight: 700;
+}
+
+.finalizacao-total strong {
+  color: var(--foreground);
+  font: 600 clamp(1.25rem, 3vw, 1.55rem) / 1.2 var(--font-serif);
+  font-variant-numeric: tabular-nums;
+}
+
+:host(.finalizacao-cliente) .confirmacao-acao {
+  width: 100%;
+  min-height: 54px;
+  padding-inline: 16px;
+  border-radius: var(--radius-lg);
+}
+
+:host(.finalizacao-cliente) .confirmacao-acao:not(:disabled) {
+  box-shadow: 0 3px 0 var(--primary-deep);
+}
+
+:host(.finalizacao-cliente) :is(button, a, textarea, input, select):focus-visible {
   scroll-margin-block-end: calc(var(--cliente-nav-altura, 65px) + 12px);
 }
 
 :host(.finalizacao-cliente) .acoes-envio {
   gap: 8px;
-  margin: 12px 0 0;
+  margin: 0;
 }
 
 @media (max-width: 600px) {
-  :host(.finalizacao-cliente) .cartao-formulario {
-    padding: 16px;
-  }
-
-  :host(.finalizacao-cliente) .confirmacao-acao,
   :host(.finalizacao-cliente) .acoes-envio button {
     width: 100%;
   }

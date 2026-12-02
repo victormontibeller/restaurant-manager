@@ -10,10 +10,14 @@ import {
 } from './modelos';
 
 function detalharAdicionais(selecao: SelecaoAdicional[], adicionais: Adicional[]) {
-  return selecao.map(({ adicionalId, quantidade }) => ({
-    nome: adicionais.find((item) => item.id === adicionalId)?.nome ?? 'Adicional',
-    quantidade,
-  }));
+  return selecao.map(({ adicionalId, quantidade }) => {
+    const adicional = adicionais.find((item) => item.id === adicionalId);
+    return {
+      nome: adicional?.nome ?? 'Adicional',
+      quantidade,
+      precoUnitario: adicional?.preco,
+    };
+  });
 }
 
 @Injectable({ providedIn: 'root' })
@@ -92,6 +96,7 @@ export class CarrinhoService {
           grupo: grupo?.nome ?? 'Escolha',
           nome: opcao?.nome ?? 'Opção selecionada',
           quantidade: escolha.quantidade,
+          acrescimo: opcao?.acrescimo,
           adicionais: detalharAdicionais(escolha.adicionais, opcao?.adicionais ?? []),
         };
       }),

@@ -92,7 +92,7 @@ export const APP_ROUTES: Routes = [
       {
         path: 'cardapio',
         title: 'Cardápio',
-        data: { visualCliente: true },
+        data: { visualCliente: true, cabecalhoFixo: true },
         canDeactivate: [protegerSaida],
         loadComponent: () => import('./paginas-cliente').then((m) => m.PaginaCardapioComponent),
       },

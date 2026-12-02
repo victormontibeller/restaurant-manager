@@ -1,5 +1,106 @@
 # Checkpoint de execução
 
+## Revisão do carrinho e dos endereços do PR #25 — 2026-12-01
+
+Na branch `codex/sprint-10-carrinho-cliente`, os cinco achados do
+[PR #25](https://github.com/victormontibeller/restaurant-manager/pull/25) receberam
+correções. O carrinho usa o nome recalculado e agrupa os adicionais por escolha
+do combo. A estimativa conta as repetições de cada escolha. O cliente pode corrigir
+um endereço avulso e cotar novamente. A remoção aguarda a consulta da lista.
+
+Tipos, formatação, lógica, templates e build passaram. As duas regressões de
+endereço foram reproduzidas na versão anterior. A primeira rodada do candidato
+revelou que cancelar e reabrir rapidamente no tablet podia mostrar um número
+descartado. Após corrigir a reabertura, a suíte de layout passou nos 20 pares de
+cenário e navegador, com APIs simuladas, e o caso do tablet passou em cinco
+repetições consecutivas.
+
+No Chromium desktop, S03-UI07 passou com a API real e PostgreSQL 18 exclusivo.
+Com 52 endereços existentes, o teste identificou o novo pelo ID do PUT na posição
+52 de 53 e concluiu a jornada de cotação, envio e recusa pelo atendimento.
+A [demo do Mac](https://demo.localhost:8095/carrinho) confirmou o commit
+`c7d0fa8` às 23h52. A página do carrinho e a PWA `3ca0e1a0576b56f9a336`
+servidas em HTTPS coincidiram com o pacote testado.
+A matriz completa do release integrado em homologação segue pendente.
+
+## Cabeçalho fixo no cardápio — 2026-12-01
+
+O cabeçalho permanece no topo enquanto o banner acompanha a rolagem. As
+categorias ficam logo abaixo do cabeçalho e a prévia do carrinho, no desktop,
+fica abaixo das categorias. [Diretrizes do cardápio](09_UI_GUIDELINES.md#cardápio-do-cliente).
+
+Na branch `codex/sprint-10-carrinho-cliente`, o build da PWA, a checagem de
+tipos, a formatação e os testes de lógica e de templates passaram. A suíte Playwright de layout
+passou nos cinco projetos com catálogo simulado, nome longo e fonte ampliada
+a 200%. Cobriu duas posições de rolagem, a seleção de categoria e a abertura
+do carrinho pelo teclado.
+
+A [demo do Mac](https://demo.localhost:8095/cardapio) confirmou o commit
+`4c48c3e` às 23h17, com PWA `687a611d3108b66c6dd3`. Na versão publicada,
+o Chromium confirmou o alinhamento em dois pontos da lista, o retorno ao
+banner e a abertura do carrinho em 360, 768 e 1280 px com o catálogo da demo.
+A matriz completa do release integrado em homologação segue pendente.
+
+## Finalização do pedido no visual do cliente — 2026-11-24
+
+**Enviar pedido** usa o padrão visual do cardápio em entrega, pagamento,
+observação e ação principal. As opções de pagamento ficam visíveis, e o
+rodapé mostra o total com a taxa confirmada e orienta o próximo passo.
+[Diretrizes da interface](09_UI_GUIDELINES.md#carrinho-e-finalização).
+
+Tipos, formatação, lógica e build do frontend passaram. O Chromium conferiu
+quatro combinações de entrega ou retirada, tema claro ou escuro e larguras
+de 360, 768 e 1280 px no pacote publicado. Passaram a navegação por teclado,
+a confirmação do total, o envio simulado em ambas as formas de pagamento e
+a consulta de um envio incerto. O ensaio simulou a cotação, o envio e a
+recuperação. A matriz completa de homologação permanece pendente.
+
+A [demo do Mac](https://demo.localhost:8095/cardapio) confirmou o commit
+`24a105a` às 17h37, com PWA `f35f2ae56efd0d6e30e1`.
+
+## Lista única no carrinho e cadastro de endereço em diálogo — 2026-11-24
+
+O carrinho do cliente concentra composição, subtotais e confirmação de
+valores em uma lista de itens. Na entrega, o seletor usa os endereços salvos e
+**Novo endereço** abre um diálogo para cadastrar ou usar o endereço só no
+pedido. Trocar o endereço invalida a cotação anterior. [Diretrizes da interface](09_UI_GUIDELINES.md#carrinho-e-finalização).
+
+Tipos, formatação, lógica e build do frontend passaram. Uma reexecução no
+Chromium com o pacote publicado em 360, 768 e 1280 px confirmou lista única,
+seleção, cancelamento pelo teclado, foco, cadastro, uso avulso, tratamento de
+falha de salvamento e acesso aos endereços pelo perfil. A cotação e o
+salvamento foram simulados no navegador e o envio de pedidos foi bloqueado.
+
+A [demo do Mac](https://demo.localhost:8095/cardapio) confirmou o commit
+`1352bed` às 17h14, com PWA `0aaefdd6434047cd5799`. As 375 classes Java e as
+37 migrações coincidem com a release anterior. As abas com a versão antiga
+podem aplicar a atualização da PWA quando terminarem o carrinho em andamento.
+A matriz completa de homologação permanece pendente.
+
+## Revisão do carrinho e endereços do cliente — 2026-11-24
+
+No checkout local, **Revisar meu pedido** abre a página **Meu carrinho**,
+com cálculo dos itens e acesso aos endereços salvos. O checkout preenche o
+endereço quando há um único cadastro e aproveita o nome e o telefone do
+perfil quando faltam no endereço. **Gerenciar endereços** leva à seção de
+endereços em **Minha conta**. [Diretrizes da interface](09_UI_GUIDELINES.md#carrinho-e-finalização).
+
+Tipos, formatação, lógica, build e a suíte de templates do frontend passaram.
+O Chromium conferiu a navegação e o perfil em 360, 768 e 1280 px com login na
+API da demo e endereços fictícios no navegador. O carrinho foi preservado no
+retorno do login do visitante. A revisão do pedido assistido e a conta da
+equipe passaram na reexecução. A cotação aprovada foi simulada e uma rejeição
+da API da demo manteve o envio desabilitado.
+
+O publicador confirmou o commit `7cfdd87` na
+[demo do Mac](https://demo.localhost:8095/cardapio) às 16h57, com PWA
+`da0193dfe784e6910ef8`. As 375 classes Java e as 37 migrações coincidem com
+a release anterior. Em uma aba nova no Chrome, **Revisar meu pedido** abriu
+`/carrinho` com o produto, o resumo e os campos do endereço salvo preenchidos.
+O atalho **Gerenciar endereços** levou à lista no perfil e voltar ao carrinho
+manteve o produto. A aba original foi preservada com os itens em memória.
+A matriz completa de homologação permanece pendente.
+
 ## Editorial Bistrô — integração em main, 2026-11-24
 
 A [PR #23](https://github.com/victormontibeller/restaurant-manager/pull/23)
@@ -24,6 +125,11 @@ O [relatório da integração](evidencias/editorial-bistro-2026-11-23.md)
 registra capturas, resultados, reexecuções e os limites da verificação. A
 homologação completa no Hermes, em dispositivos físicos e com provedor real
 segue pendente.
+
+A revisão de 24/11 reconciliou [os 25 itens de backend](evidencias/frontend/RELATORIO-PENDENCIAS-BACKEND.md)
+com a `main` em `4c15787`. O plano propõe começar por conta, sessões e
+endereços. CPF, autoexclusão e cobrança antes do preparo na retirada dependem
+de decisão de produto.
 
 ## Faixa inferior da Gestão — 2026-11-18
 

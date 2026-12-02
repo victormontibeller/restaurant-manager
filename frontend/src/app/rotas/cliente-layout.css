@@ -136,6 +136,14 @@
   background: var(--rm-surface);
   padding-block: 12px;
 }
+.client-header.cabecalho-fixo {
+  position: sticky;
+  top: 0;
+  z-index: 70;
+}
+.cabecalho-fixo + main {
+  scroll-margin-block-start: var(--cliente-cabecalho-altura);
+}
 .client-header.cabecalho-convite {
   flex-wrap: wrap;
   row-gap: 8px;

@@ -9,30 +9,20 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { Unidade, mensagemErro } from '../catalogo/modelos';
+import { mensagemErro } from '../catalogo/modelos';
+import { EnderecosComponent } from '../delivery/enderecos.component';
 import { NavegacaoProtegidaService } from '../rotas/navegacao-protegida.service';
 import { MarcaService } from '../rotas/marca.service';
 import { IconeComponent } from '../rotas/icone.component';
 import { HlmButton } from '../ui/button';
+import { MinhaConta, PERFIL_PROPRIO } from './perfil-proprio';
 import { ApiFailure, SessaoService } from './sessao.service';
 
-interface MinhaConta {
-  nome: string | null;
-  telefone: string | null;
-  email: string;
-  emailVerificado: boolean;
-  perfil: string;
-  criadoEm: string;
-  versao: number;
-  unidades: Unidade[];
-}
-
-const PERFIL = '/api/v1/me/perfil';
 const dataPtBr = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'long' });
 
 @Component({
   selector: 'app-dados-conta',
-  imports: [HlmButton, IconeComponent],
+  imports: [HlmButton, IconeComponent, EnderecosComponent],
   templateUrl: './dados-conta.component.html',
   styleUrl: './dados-conta.component.css',
   host: { '[attr.data-equipe]': 'tituloDaGestao() ? "" : null' },
@@ -46,6 +36,7 @@ export class DadosContaComponent {
   private readonly navegacao = inject(NavegacaoProtegidaService);
   private readonly editarBotao = viewChild<ElementRef<HTMLButtonElement>>('editarBotao');
   private readonly campoNome = viewChild<ElementRef<HTMLInputElement>>('campoNome');
+  private readonly secaoEnderecos = viewChild<ElementRef<HTMLElement>>('secaoEnderecos');
   readonly dados = signal<MinhaConta | null>(null);
   readonly editando = signal(false);
   readonly ocupado = signal(false);
@@ -90,6 +81,12 @@ export class DadosContaComponent {
 
   dataCadastro(valor: string): string {
     return dataPtBr.format(new Date(valor));
+  }
+
+  irAosEnderecos(): void {
+    const secao = this.secaoEnderecos()?.nativeElement;
+    secao?.focus({ preventScroll: true });
+    secao?.scrollIntoView({ block: 'start' });
   }
 
   alterado(): boolean {
@@ -137,7 +134,7 @@ export class DadosContaComponent {
     this.erro.set('');
     this.aviso.set('');
     try {
-      const atual = await this.sessao.api<MinhaConta>(PERFIL);
+      const atual = await this.sessao.api<MinhaConta>(PERFIL_PROPRIO);
       if (geracao !== this.geracao) return;
       this.dados.set(atual);
       this.consultarAntesDeSalvar.set(false);
@@ -158,7 +155,7 @@ export class DadosContaComponent {
     this.ocupado.set(true);
     this.erro.set('');
     try {
-      const atual = await this.sessao.api<MinhaConta>(PERFIL, 'PUT', {
+      const atual = await this.sessao.api<MinhaConta>(PERFIL_PROPRIO, 'PUT', {
         versao: conta.versao,
         nome: this.nome().trim(),
         telefone: this.telefone().trim(),

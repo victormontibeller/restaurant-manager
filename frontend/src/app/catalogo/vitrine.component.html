@@ -562,7 +562,7 @@
 
       @if (unidadeId()) {
         <div class="layout cardapio-workspace">
-          <div class="rail indice-lateral">
+          <div #faixaCategorias class="rail indice-lateral">
             <p class="rail-title">Seções</p>
             <nav class="categorias" aria-label="Categorias do cardápio">
               <button
@@ -1169,6 +1169,7 @@
             <div class="ticket comanda-moldura">
               <app-carrinho
                 #carrinhoLateral
+                [previaCliente]="!modoPdv()"
                 [produtos]="produtos()"
                 [exibirImagens]="false"
                 [consultandoCatalogo]="ocupado()"
@@ -1176,11 +1177,6 @@
               />
             </div>
             <div class="edge comanda-picote" aria-hidden="true"></div>
-            @if (!modoPdv() && quantidadeItens() > 0) {
-              <a hlmBtn variant="outline" routerLink="/carrinho" class="abrir-carrinho-desktop">
-                Ver meu carrinho
-              </a>
-            }
             <p class="t-help">
               Pagamento e endereço ficam na próxima etapa. O pedido só vale após a confirmação do
               restaurante.
@@ -1190,7 +1186,6 @@
       }
     </section>
   } @else {
-    <h1 class="sr-only">Meu carrinho</h1>
     <aside class="ticket-col carrinho-lateral modo-pagina-carrinho" aria-label="Resumo do carrinho">
       <div class="ticket comanda-moldura">
         <app-carrinho
@@ -1201,10 +1196,6 @@
         />
       </div>
       <div class="edge comanda-picote" aria-hidden="true"></div>
-      <p class="t-help">
-        Pagamento e endereço ficam na próxima etapa. O pedido só vale após a confirmação do
-        restaurante.
-      </p>
     </aside>
   }
 </div>
@@ -1235,7 +1226,7 @@
         <svg width="20" height="20"><use href="#i-bag" /></svg>
         <b>{{ quantidadeItens() }}</b>
       </span>
-      <span class="lbl">Ver meu carrinho</span>
+      <span class="lbl">Revisar meu pedido</span>
       <span class="sr-only">
         ({{ quantidadeItens() }} {{ quantidadeItens() === 1 ? 'item' : 'itens' }})
       </span>

@@ -25,6 +25,6 @@ export async function aplicarContextoCardapio(
 }
 
 export async function abrirCarrinhoPelaVitrine(page: Page): Promise<void> {
-  await page.getByRole('link', { name: /^Ver (meu )?carrinho/ }).click();
+  await page.getByRole('link', { name: /^Revisar meu pedido/ }).click();
   await expect(page).toHaveURL((url) => url.pathname === '/carrinho');
 }

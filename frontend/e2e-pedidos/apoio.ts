@@ -397,16 +397,19 @@ export async function montarCarrinho(
   if (capturaConfigurador) await capturar(page, configurador, capturaConfigurador);
   await configurador.getByRole('button', { name: 'Adicionar ao carrinho', exact: true }).click();
   await expect(page.getByRole('dialog', { name: 'Configurar produto', exact: true })).toBeHidden();
-  if (!equipe) await abrirCarrinhoPelaVitrine(page);
-  const revisar = page.getByRole('button', {
-    name: 'Revisar meu pedido',
-    exact: true,
-    includeHidden: true,
-  });
-  // O carrinho assistido fica oculto na lateral das telas menores.
-  await expect(revisar).toBeAttached();
-  if (equipe && !(await revisar.isVisible())) await navegarUi(page, '/carrinho');
-  await revisar.click();
+  if (!equipe) {
+    await abrirCarrinhoPelaVitrine(page);
+  } else {
+    const revisar = page.getByRole('button', {
+      name: 'Revisar meu pedido',
+      exact: true,
+      includeHidden: true,
+    });
+    await expect(revisar).toBeAttached();
+    // O carrinho assistido fica oculto na lateral das telas menores.
+    if (await revisar.isVisible()) await revisar.click();
+    else await navegarUi(page, '/carrinho');
+  }
   await page.getByRole('button', { name: 'Confirmar composição e valores', exact: true }).click();
   await expect(
     page.getByText('Resumo confirmado. O envio do pedido exige confirmação separada.', {
