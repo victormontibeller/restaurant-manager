@@ -1,4 +1,5 @@
 import {
+  ChangeDetectorRef,
   Component,
   DestroyRef,
   ElementRef,
@@ -43,6 +44,7 @@ export class EnderecosComponent {
   readonly bloqueado = input(false);
   readonly entrega = output<EntregaConfirmada | null>();
   private readonly sessao = inject(SessaoService);
+  private readonly detector = inject(ChangeDetectorRef);
   readonly store = inject(EnderecosService);
   private readonly navegacao = inject(NavegacaoProtegidaService);
   private readonly chave = 'enderecos:' + crypto.randomUUID();
@@ -197,14 +199,15 @@ export class EnderecosComponent {
     this.erro.set('');
     this.aviso.set('');
   }
-  protected abrirCadastro(completar = false): void {
+  protected abrirCadastro(endereco?: EnderecoCliente): void {
     const dialogo = this.dialogoCadastro()?.nativeElement;
     if (!dialogo || this.formularioBloqueado()) return;
-    const selecionado = this.selecionado();
-    this.cadastro = completar && selecionado ? structuredClone(selecionado) : this.enderecoVazio();
+    this.cadastro = endereco ? structuredClone(endereco) : this.enderecoVazio();
     this.erro.set('');
     this.aviso.set('');
     this.cadastroAberto.set(true);
+    // O foco inicial do diálogo precisa encontrar os campos do cadastro atual.
+    this.detector.detectChanges();
     dialogo.showModal();
   }
   protected fecharCadastro(evento?: Event): void {
@@ -218,15 +221,14 @@ export class EnderecosComponent {
     if (!this.cadastroAberto() || this.formularioBloqueado()) return;
     const entrada = {
       ...this.cadastro,
-      descricao: this.cadastro.descricao.trim() || 'Meu endereço',
       endereco: this.normalizado(this.cadastro.endereco),
     };
     if (salvar) {
       this.alterar();
-      await this.salvar(entrada);
+      await this.salvar({ ...entrada, descricao: entrada.descricao.trim() || 'Meu endereço' });
       return;
     }
-    this.usar({ ...entrada, id: crypto.randomUUID(), versao: 0, descricao: 'Só neste pedido' });
+    this.usar(entrada.versao === 0 ? entrada : { ...entrada, id: crypto.randomUUID(), versao: 0 });
     this.fecharCadastro();
   }
   alterar(): void {
@@ -345,8 +347,9 @@ export class EnderecosComponent {
     }
   }
   async remover(e: EnderecoCliente): Promise<void> {
-    if (window.confirm('Remover este endereço da sua lista?'))
-      await this.salvar({ ...e, ativo: false });
+    if (this.formularioBloqueado() || !window.confirm('Remover este endereço da sua lista?'))
+      return;
+    await this.salvar({ ...e, ativo: false });
   }
   async recuperar(): Promise<void> {
     const p = this.store.pendente();

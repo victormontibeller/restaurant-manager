@@ -25,13 +25,23 @@ export interface ItemCarrinho {
   nome: string;
   descricao: string;
   midiaId: string | null;
-  adicionais: DetalheSelecao[];
-  escolhas: (DetalheSelecao & { grupo: string; adicionais: DetalheSelecao[] })[];
+  adicionais: DetalheAdicional[];
+  escolhas: DetalheEscolha[];
 }
 
 interface DetalheSelecao {
   nome: string;
   quantidade: number;
+}
+
+interface DetalheAdicional extends DetalheSelecao {
+  precoUnitario?: string;
+}
+
+interface DetalheEscolha extends DetalheSelecao {
+  grupo: string;
+  acrescimo?: string;
+  adicionais: DetalheAdicional[];
 }
 
 export interface SnapshotAdicional extends SelecaoAdicional {

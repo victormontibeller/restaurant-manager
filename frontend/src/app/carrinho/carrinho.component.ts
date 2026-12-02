@@ -20,8 +20,9 @@ import { HlmButton } from '../ui/button';
 import { CatalogoMidiaService } from '../catalogo/catalogo-midia.service';
 import { CANAIS, ProdutoPublico, moeda } from '../catalogo/modelos';
 import { CarrinhoService } from './carrinho.service';
+import { estimarValorItens } from './estimativa';
 import { ConfirmarPedidoComponent } from '../pedidos/confirmar-pedido.component';
-import { ItemCarrinho } from './modelos';
+import { ItemCarrinho, SnapshotLinha } from './modelos';
 
 @Component({
   selector: 'app-carrinho',
@@ -74,9 +75,11 @@ import { ItemCarrinho } from './modelos';
 
       <section class="t-items" aria-label="Itens do carrinho">
         @for (item of carrinho.itens(); track item.linha.id; let indice = $index) {
+          @let calculada = linhaDoResumo(item.linha.id);
+          @let composicao = calculada ?? item;
           <article
             class="item t-item item-comanda"
-            [attr.aria-label]="'Item ' + (indice + 1) + ': ' + item.nome"
+            [attr.aria-label]="'Item ' + (indice + 1) + ': ' + composicao.nome"
           >
             <div
               class="item-comanda-corpo"
@@ -88,7 +91,7 @@ import { ItemCarrinho } from './modelos';
                     <img
                       class="item-thumb-img"
                       [src]="'/api/v1/midias/' + midia"
-                      [alt]="item.nome"
+                      [alt]="composicao.nome"
                       width="52"
                       height="52"
                       loading="lazy"
@@ -98,7 +101,7 @@ import { ItemCarrinho } from './modelos';
                   </div>
                 } @else {
                   <div class="item-thumb item-thumb--mono" aria-hidden="true">
-                    {{ inicialProduto(item.nome) }}
+                    {{ inicialProduto(composicao.nome) }}
                   </div>
                 }
               }
@@ -107,25 +110,50 @@ import { ItemCarrinho } from './modelos';
                   <span class="t-qty item-qtd-selo" aria-hidden="true"
                     >{{ item.linha.quantidade }}×</span
                   >
-                  <h3 class="t-name">{{ item.nome }}</h3>
-                  @if (subtotalItem(item); as subtotal) {
+                  <h3 class="t-name">{{ composicao.nome }}</h3>
+                  @if (calculada?.subtotal ?? subtotalEstimado(item); as subtotal) {
                     <span class="t-price">{{ moeda(subtotal) }}</span>
                   }
                 </div>
-                @for (detalhe of detalhesItem(item); track $index) {
-                  <p class="t-mods" [attr.aria-hidden]="apresentacaoCliente() ? null : true">{{ detalhe }}</p>
+                @if (composicao.escolhas.length || composicao.adicionais.length) {
+                  <ul class="t-mods" aria-label="Composição por unidade">
+                    @for (escolha of composicao.escolhas; track $index) {
+                      <li>
+                        {{ escolha.grupo }} · {{ escolha.quantidade }} × {{ escolha.nome }} por combo
+                        @if (escolha.acrescimo && escolha.acrescimo !== '0.00') {
+                          · {{ moeda(escolha.acrescimo) }} de acréscimo por escolha
+                        }
+                        @if (escolha.adicionais.length) {
+                          <ul>
+                            @for (adicional of escolha.adicionais; track $index) {
+                              <li>
+                                {{ adicional.quantidade }} × {{ adicional.nome }} por escolha
+                                @if (adicional.precoUnitario) {
+                                  · {{ moeda(adicional.precoUnitario) }} cada
+                                }
+                              </li>
+                            }
+                          </ul>
+                        }
+                      </li>
+                    }
+                    @for (adicional of composicao.adicionais; track $index) {
+                      <li>
+                        {{ adicional.quantidade }} × {{ adicional.nome }}
+                        @if (adicional.precoUnitario) {
+                          · {{ moeda(adicional.precoUnitario) }} cada
+                        }
+                      </li>
+                    }
+                  </ul>
+                } @else {
+                  <p class="t-mods">Sem adicionais extras</p>
                 }
               </div>
             </div>
-            <p class="sr-only item-composicao">
-              Composição: {{ item.linha.escolhas.length }}
-              {{ item.linha.escolhas.length === 1 ? 'escolha' : 'escolhas' }} e
-              {{ item.linha.adicionais.length }}
-              {{ item.linha.adicionais.length === 1 ? 'adicional' : 'adicionais' }}.
-            </p>
             <div class="t-ctrl linha-contador-comanda">
               <label class="sr-only" [for]="'quantidade-' + item.linha.id"
-                >Quantidade de {{ item.nome }} (item {{ indice + 1 }})</label
+                >Quantidade de {{ composicao.nome }} (item {{ indice + 1 }})</label
               >
               <div class="controle-quantidade stepper">
                 <button
@@ -548,92 +576,19 @@ export class CarrinhoComponent implements OnInit {
     }
   }
 
-  subtotalItem(item: ItemCarrinho): string | null {
-    const calculada = this.carrinho.resumo()?.linhas.find((linha) => linha.id === item.linha.id);
-    if (calculada) return calculada.subtotal;
-
-    const prod = this.catalogoConhecido.get(item.linha.produtoId);
-    if (!prod) return null;
-
-    let unitario = Number(prod.preco) || 0;
-    for (const sel of item.linha.adicionais) {
-      const add = prod.adicionais.find((a) => a.id === sel.adicionalId);
-      if (add) unitario += (Number(add.preco) || 0) * sel.quantidade;
-    }
-    for (const esc of item.linha.escolhas) {
-      const grp = prod.grupos.find((g) => g.id === esc.grupoId);
-      const opc = grp?.opcoes.find((o) => o.id === esc.opcaoId);
-      if (opc) {
-        unitario += (Number(opc.acrescimo) || 0) * esc.quantidade;
-        for (const extra of esc.adicionais) {
-          const add = opc.adicionais.find((a) => a.id === extra.adicionalId);
-          if (add) unitario += (Number(add.preco) || 0) * extra.quantidade;
-        }
-      }
-    }
-    return (unitario * item.linha.quantidade).toFixed(2);
+  linhaDoResumo(id: string): SnapshotLinha | undefined {
+    return this.carrinho.resumo()?.linhas.find((linha) => linha.id === id);
   }
 
-  detalhesItem(item: ItemCarrinho): string[] {
-    const calculada = this.carrinho.resumo()?.linhas.find((linha) => linha.id === item.linha.id);
-    if (calculada) {
-      const linhas: string[] = [];
-      if (calculada.escolhas.length) {
-        linhas.push(calculada.escolhas.map((e) => `${e.quantidade} × ${e.nome}`).join(' · '));
-        for (const esc of calculada.escolhas) {
-          for (const add of esc.adicionais) {
-            linhas.push(`+ ${add.quantidade} × ${add.nome} (${moeda(add.total)})`);
-          }
-        }
-      }
-      for (const add of calculada.adicionais) {
-        linhas.push(`+ ${add.quantidade} × ${add.nome} (${moeda(add.total)})`);
-      }
-      return linhas.length ? linhas : ['Sem adicionais extras'];
-    }
-
-    const prod = this.catalogoConhecido.get(item.linha.produtoId);
-    if (!prod) return [];
-
-    const linhas: string[] = [];
-    if (item.linha.escolhas.length) {
-      const nomesOpcoes: string[] = [];
-      for (const esc of item.linha.escolhas) {
-        const grp = prod.grupos.find((g) => g.id === esc.grupoId);
-        const opc = grp?.opcoes.find((o) => o.id === esc.opcaoId);
-        if (opc) {
-          nomesOpcoes.push(opc.nome);
-          for (const extra of esc.adicionais) {
-            const add = opc.adicionais.find((a) => a.id === extra.adicionalId);
-            if (add) {
-              const total = ((Number(add.preco) || 0) * extra.quantidade).toFixed(2);
-              linhas.push(`+ ${add.nome} (${moeda(total)})`);
-            }
-          }
-        }
-      }
-      if (nomesOpcoes.length) linhas.unshift(nomesOpcoes.join(' · '));
-    }
-    for (const sel of item.linha.adicionais) {
-      const add = prod.adicionais.find((a) => a.id === sel.adicionalId);
-      if (add) {
-        const total = ((Number(add.preco) || 0) * sel.quantidade).toFixed(2);
-        linhas.push(`+ ${add.nome} (${moeda(total)})`);
-      }
-    }
-    return linhas.length ? linhas : ['Sem adicionais extras'];
+  subtotalEstimado(item: ItemCarrinho): string | null {
+    return estimarValorItens([item], this.catalogoConhecido);
   }
 
   totalEstimado(): string {
     const resumo = this.carrinho.resumo();
     if (resumo) return moeda(resumo.total);
-    let centavos = 0;
-    for (const item of this.carrinho.itens()) {
-      const subtotal = this.subtotalItem(item);
-      if (subtotal === null) return 'A consultar';
-      centavos += Math.round(Number(subtotal) * 100);
-    }
-    return moeda((centavos / 100).toFixed(2));
+    const total = estimarValorItens(this.carrinho.itens(), this.catalogoConhecido);
+    return total === null ? 'A consultar' : moeda(total);
   }
 
   editarComposicao(item: ItemCarrinho, acionador: EventTarget | null): void {

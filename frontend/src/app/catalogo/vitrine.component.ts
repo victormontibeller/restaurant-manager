@@ -21,6 +21,7 @@ import { MarcaService } from '../rotas/marca.service';
 import { SessaoMesaService } from '../mesas/sessao-mesa.service';
 import { CarrinhoComponent } from '../carrinho/carrinho.component';
 import { CarrinhoService } from '../carrinho/carrinho.service';
+import { estimarValorItens } from '../carrinho/estimativa';
 import { ContextoCarrinho, LinhaCarrinho } from '../carrinho/modelos';
 import { CatalogoApiService } from './catalogo-api.service';
 import { CatalogoMidiaService } from './catalogo-midia.service';
@@ -559,31 +560,11 @@ export class VitrineComponent {
   totalEstimadoCarrinho(): string {
     const resumo = this.carrinho.resumo();
     if (resumo) return moeda(resumo.total);
-    let centavos = 0;
     const mapa = new Map(this.produtos().map((p) => [p.id, p]));
-    for (const item of this.carrinho.itens()) {
-      const p = mapa.get(item.linha.produtoId);
-      if (!p) return 'A consultar';
-      let unit = Math.round((Number(p.preco) || 0) * 100);
-      for (const esc of item.linha.escolhas) {
-        const g = p.grupos?.find((gr) => gr.id === esc.grupoId);
-        const op = g?.opcoes.find((o) => o.id === esc.opcaoId);
-        if (op) {
-          unit += Math.round((Number(op.acrescimo) || 0) * 100) * esc.quantidade;
-          for (const ad of esc.adicionais) {
-            const a = op.adicionais.find((x) => x.id === ad.adicionalId);
-            if (a) unit += Math.round((Number(a.preco) || 0) * 100) * ad.quantidade;
-          }
-        }
-      }
-      for (const ad of item.linha.adicionais) {
-        const a = p.adicionais?.find((x) => x.id === ad.adicionalId);
-        if (a) unit += Math.round((Number(a.preco) || 0) * 100) * ad.quantidade;
-      }
-      centavos += unit * item.linha.quantidade;
-    }
-    return centavos > 0
-      ? moeda((centavos / 100).toFixed(2))
+    const total = estimarValorItens(this.carrinho.itens(), mapa);
+    if (total === null) return 'A consultar';
+    return total !== '0.00'
+      ? moeda(total)
       : `${this.quantidadeItens()} ${this.quantidadeItens() === 1 ? 'item' : 'itens'}`;
   }
 

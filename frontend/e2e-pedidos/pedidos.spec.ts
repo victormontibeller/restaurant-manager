@@ -1164,14 +1164,16 @@ test('S03-UI07 delivery comercial confirma endereço e taxa e admite recusa por 
     CEP: '01000000',
   }))
     await cadastro.getByLabel(rotulo, { exact: true }).fill(valor);
+  const salvamento = page.waitForResponse(
+    (resposta) =>
+      resposta.request().method() === 'PUT' &&
+      new URL(resposta.url()).pathname.startsWith('/api/v1/clientes/me/enderecos/'),
+  );
   await cadastro.getByRole('button', { name: 'Salvar e usar endereço', exact: true }).click();
+  const enderecoSalvo = await ok<{ id: string }>(await salvamento);
   await expect(cadastro).toBeHidden();
   await expect(entrega.getByRole('combobox', { name: 'Endereço salvo' })).toHaveValue(
-    (
-      await ok<{ id: string; descricao: string }[]>(
-        await api(request, cliente, '/api/v1/clientes/me/enderecos'),
-      )
-    ).find((endereco) => endereco.descricao === apelido)!.id,
+    enderecoSalvo.id,
   );
   await entrega.getByRole('button', { name: 'Calcular e confirmar entrega', exact: true }).click();
   await expect(page.getByRole('status').filter({ hasText: /Centro.*Entrega/ })).toContainText(

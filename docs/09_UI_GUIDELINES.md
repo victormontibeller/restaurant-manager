@@ -256,16 +256,19 @@ na página do carrinho.
 O mesmo frontend Angular atende celular, tablet e desktop. Em **Meu carrinho**,
 cada configuração tem nome, descrição, quantidade e ações de edição e remoção.
 Quando o produto tem foto, a miniatura acompanha o nome. A composição por
-unidade mostra os nomes e as quantidades das escolhas e dos adicionais.
-A lista de itens apresenta a composição e os subtotais calculados pelo
-servidor. O total e a confirmação dos valores ficam abaixo da lista.
+unidade mostra cada escolha do combo com seus adicionais, quantidades e
+acréscimos. Após o recálculo, a lista usa o nome, a composição e o subtotal
+que o servidor devolveu para cada item. O total e a confirmação dos valores
+ficam abaixo da lista.
 Em telas estreitas, os painéis ficam empilhados acima da navegação inferior.
 
 No delivery, o cliente autenticado escolhe o endereço salvo em um seletor.
 Se houver um único endereço, ele já aparece selecionado. **Novo endereço**
 abre um diálogo para salvar o cadastro ou usar o endereço só naquele pedido.
 Nome e telefone do perfil preenchem os campos de contato quando disponíveis.
-Trocar o endereço selecionado exige uma nova cotação.
+Um endereço usado só neste pedido pode ser reaberto para corrigir o CEP
+ou outros dados. Cancelar a edição preserva a entrega selecionada. Aplicar
+a edição ou trocar o endereço exige uma nova cotação.
 
 Ao confirmar os valores, o foco segue para **Enviar pedido**. O cliente
 escolhe o pagamento entre opções visíveis e pode incluir uma observação de

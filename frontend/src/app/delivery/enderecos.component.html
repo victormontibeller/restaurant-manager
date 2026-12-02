@@ -5,19 +5,24 @@
     <h3>{{ unidadeId() ? 'Entrega e endereço' : 'Meus endereços' }}</h3>
   }
   @if (modoEscolha()) {
+    @let atual = selecionado();
+    @let avulso = atual?.versao === 0;
+    @let faltaContato = atual && !contatoCompleto();
+    @let acaoEdicao = avulso ? 'Editar endereço deste pedido' : 'Completar dados de entrega';
     <div class="selecao-entrega">
       @if (opcoesEntrega().length) {
         <label>
           Endereço salvo
           <select
-            [ngModel]="selecionado()?.id ?? ''"
+            [ngModel]="atual?.id ?? ''"
             (ngModelChange)="selecionarEndereco($event)"
             [disabled]="formularioBloqueado()"
           >
             <option value="" disabled>Selecione um endereço</option>
             @for (opcao of opcoesEntrega(); track opcao.id) {
               <option [value]="opcao.id">
-                {{ opcao.descricao }} · {{ opcao.endereco.logradouro }}, {{ opcao.endereco.numero }}
+                {{ opcao.versao === 0 ? 'Só neste pedido' : opcao.descricao }} ·
+                {{ opcao.endereco.logradouro }}, {{ opcao.endereco.numero }}
               </option>
             }
           </select>
@@ -40,7 +45,7 @@
           Tentar carregar endereços novamente
         </button>
       }
-      @if (selecionado(); as atual) {
+      @if (atual) {
         <p class="endereco-selecionado" aria-live="polite">
           {{ atual.endereco.logradouro }}, {{ atual.endereco.numero }}
           @if (atual.endereco.complemento) {
@@ -63,24 +68,25 @@
         >
           Novo endereço
         </button>
-        @if (selecionado() && !contatoCompleto()) {
+        @if (atual && (avulso || faltaContato)) {
           <button
             hlmBtn
             variant="outline"
             type="button"
             aria-haspopup="dialog"
-            (click)="abrirCadastro(true)"
+            (click)="abrirCadastro(atual)"
             [disabled]="formularioBloqueado()"
           >
-            Completar dados de entrega
+            {{ acaoEdicao }}
           </button>
-        } @else {
+        }
+        @if (!faltaContato) {
           <button
             hlmBtn
             variant="outline"
             type="button"
             (click)="calcular()"
-            [disabled]="!selecionado() || subtotal() === null || formularioBloqueado()"
+            [disabled]="!atual || subtotal() === null || formularioBloqueado()"
           >
             Calcular e confirmar entrega
           </button>
@@ -94,12 +100,14 @@
       (cancel)="fecharCadastro($event)"
     >
       <h3 id="cadastro-endereco-titulo">
-        {{ cadastro.versao > 0 ? 'Completar dados de entrega' : 'Novo endereço' }}
+        {{ cadastro.id === atual?.id ? acaoEdicao : 'Novo endereço' }}
       </h3>
-      <ng-container
-        [ngTemplateOutlet]="formEndereco"
-        [ngTemplateOutletContext]="{ cadastroModal: true }"
-      />
+      @if (cadastroAberto()) {
+        <ng-container
+          [ngTemplateOutlet]="formEndereco"
+          [ngTemplateOutletContext]="{ cadastroModal: true }"
+        />
+      }
       <ng-container [ngTemplateOutlet]="feedbackEndereco" />
       <button
         type="button"
@@ -165,7 +173,7 @@
                     [class.secundario]="apresentacaoCliente()"
                     [attr.aria-label]="modoConta() ? 'Remover ' + e.descricao : null"
                     (click)="remover(e)"
-                    [disabled]="store.ocupado() || !!store.pendente() || bloqueado()"
+                    [disabled]="formularioBloqueado()"
                   >
                     {{ modoConta() ? 'Remover' : 'Remover ' + e.descricao }}
                   </button>

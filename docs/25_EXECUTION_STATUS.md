@@ -1,5 +1,25 @@
 # Checkpoint de execução
 
+## Revisão do carrinho e dos endereços do PR #25 — 2026-12-01
+
+Na branch `codex/sprint-10-carrinho-cliente`, os cinco achados do
+[PR #25](https://github.com/victormontibeller/restaurant-manager/pull/25) receberam
+correções. O carrinho usa o nome recalculado e agrupa os adicionais por escolha
+do combo. A estimativa conta as repetições de cada escolha. O cliente pode corrigir
+um endereço avulso e cotar novamente. A remoção aguarda a consulta da lista.
+
+Tipos, formatação, lógica, templates e build passaram. As duas regressões de
+endereço foram reproduzidas na versão anterior. A primeira rodada do candidato
+revelou que cancelar e reabrir rapidamente no tablet podia mostrar um número
+descartado. Após corrigir a reabertura, a suíte de layout passou nos 20 pares de
+cenário e navegador, com APIs simuladas, e o caso do tablet passou em cinco
+repetições consecutivas.
+
+No Chromium desktop, S03-UI07 passou com a API real e PostgreSQL 18 exclusivo.
+Com 52 endereços existentes, o teste identificou o novo pelo ID do PUT na posição
+52 de 53 e concluiu a jornada de cotação, envio e recusa pelo atendimento.
+A matriz completa do release integrado em homologação segue pendente.
+
 ## Cabeçalho fixo no cardápio — 2026-12-01
 
 O cabeçalho permanece no topo enquanto o banner acompanha a rolagem. As
