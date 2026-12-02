@@ -18,6 +18,9 @@ repetições consecutivas.
 No Chromium desktop, S03-UI07 passou com a API real e PostgreSQL 18 exclusivo.
 Com 52 endereços existentes, o teste identificou o novo pelo ID do PUT na posição
 52 de 53 e concluiu a jornada de cotação, envio e recusa pelo atendimento.
+A [demo do Mac](https://demo.localhost:8095/carrinho) confirmou o commit
+`c7d0fa8` às 23h52. A página do carrinho e a PWA `3ca0e1a0576b56f9a336`
+servidas em HTTPS coincidiram com o pacote testado.
 A matriz completa do release integrado em homologação segue pendente.
 
 ## Cabeçalho fixo no cardápio — 2026-12-01
